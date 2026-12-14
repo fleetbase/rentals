@@ -1,0 +1,14 @@
+<Layout::Resource::Panel
+    @resource={{this.profile}}
+    @controller={{this}}
+    @authSchema="rentals"
+    @modelName={{t "rentals.renters.resource"}}
+    @headerTitle={{t "rentals.renters.new"}}
+    @saveTask={{this.save}}
+    @onPressCancel={{this.cancel}}
+    @onOverlayReady={{fn (mut this.overlay)}}
+>
+    {{#each (array this.profile) key="@identity" as |profile|}}
+        <Rental::RenterForm @resource={{profile}} />
+    {{/each}}
+</Layout::Resource::Panel>

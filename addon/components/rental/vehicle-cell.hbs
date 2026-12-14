@@ -1,0 +1,12 @@
+<Table::Cell::Base @column={{@column}}>
+    {{#if @row.vehicleName}}
+        <div class="leading-tight">
+            <div class="truncate">{{@row.vehicleName}}</div>
+            {{#if @row.plateNumber}}
+                <div class="text-gray-500 dark:text-gray-400 truncate">{{@row.plateNumber}}</div>
+            {{/if}}
+        </div>
+    {{else}}
+        <span class="text-gray-400">—</span>
+    {{/if}}
+</Table::Cell::Base>

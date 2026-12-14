@@ -1,0 +1,107 @@
+{{! The Rentals tab on a Fleet-Ops vehicle. }}
+<div class="rentals-vehicle-tab" data-test-vehicle-rentals-tab ...attributes>
+    {{#if this.error}}
+        <div class="rentals-notice rentals-notice-danger" role="alert">
+            <span class="flex-1">{{this.error}}</span>
+            <Button @size="xs" @icon="refresh" @text={{t "rentals.analytics.try-again"}} @onClick={{perform this.load}} />
+        </div>
+    {{else if (not this.summary)}}
+        <div class="rentals-report-loading"><Spinner /> <span class="rentals-muted">{{t "rentals.vehicle-tab.loading"}}</span></div>
+    {{else}}
+        {{#if this.summary.rentable}}
+            <div class="rentals-vehicle-tab-head">
+                <div class="rentals-vehicle-tab-facts" data-test-vehicle-rentable>
+                    <span class="rentals-tag {{if this.summary.rentable.active 'is-success' 'is-muted'}}">
+                        {{if this.summary.rentable.active (t "rentals.vehicle-tab.offered") (t "rentals.vehicle-tab.paused")}}
+                    </span>
+                    {{#if this.summary.rentable.class}}<span class="rentals-muted">{{t "rentals.vehicle-tab.class" class=this.summary.rentable.class}}</span>{{/if}}
+                    {{#if this.summary.rentable.rate_plan}}<span class="rentals-muted">{{t "rentals.vehicle-tab.rate-plan" plan=this.summary.rentable.rate_plan}}</span>{{/if}}
+                </div>
+                <div class="flex items-center gap-2">
+                    {{#if this.canManageFleet}}
+                        <Button @size="xs" @icon="pencil" @text={{t "rentals.vehicle-tab.edit"}} @onClick={{this.editRentable}} />
+                    {{/if}}
+                    {{#if (and this.canCreate this.summary.rentable.active)}}
+                        <Button @size="xs" @type="primary" @icon="plus" @text={{t "rentals.vehicle-tab.new-rental"}} @onClick={{this.newRental}} data-test-vehicle-new-rental />
+                    {{/if}}
+                </div>
+            </div>
+
+            <div class="rentals-vehicle-tab-stats">
+                <div class="rentals-stat">
+                    <span class="rentals-stat-value" data-test-vehicle-utilisation>{{if (is-not-empty this.summary.utilisation.percent) (concat this.summary.utilisation.percent "%") "—"}}</span>
+                    <span class="rentals-stat-label">{{t "rentals.vehicle-tab.utilisation" days=this.summary.utilisation.rented_days}}</span>
+                </div>
+                <div class="rentals-stat">
+                    <span class="rentals-stat-value">{{this.summary.count}}</span>
+                    <span class="rentals-stat-label">{{t "rentals.vehicle-tab.count"}}</span>
+                </div>
+            </div>
+
+            <div class="rentals-vehicle-tab-now">
+                {{#each (array (hash key="current" rental=this.summary.current) (hash key="next" rental=this.summary.next)) as |slot|}}
+                    <section class="rentals-vehicle-tab-card" data-test-vehicle-slot={{slot.key}}>
+                        <h4 class="rentals-subhead">{{t (concat "rentals.vehicle-tab." slot.key)}}</h4>
+                        {{#if slot.rental}}
+                            <a href="#" class="rentals-link" {{on "click" (fn this.openRental slot.rental)}}>{{slot.rental.number}}</a>
+                            <span class="rentals-muted">· {{slot.rental.customer}}</span>
+                            <div class="rentals-muted">
+                                {{format-date slot.rental.pickup_at dateStyle="medium" timeStyle="short"}} → {{format-date slot.rental.return_due_at dateStyle="medium" timeStyle="short"}}
+                            </div>
+                        {{else}}
+                            <p class="rentals-muted">{{t (concat "rentals.vehicle-tab.no-" slot.key)}}</p>
+                        {{/if}}
+                    </section>
+                {{/each}}
+            </div>
+
+            <section>
+                <div class="rentals-vehicle-tab-head">
+                    <h4 class="rentals-subhead">{{t "rentals.vehicle-tab.recent"}}</h4>
+                    {{#if this.summary.recent.length}}
+                        <Button @size="xs" @text={{t "rentals.vehicle-tab.all"}} @onClick={{this.allRentals}} />
+                    {{/if}}
+                </div>
+                {{#if this.summary.recent.length}}
+                    <div class="rentals-report-scroll rentals-report-table">
+                        <table class="rentals-report-grid">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{t "rentals.analytics.columns.number"}}</th>
+                                    <th scope="col">{{t "rentals.analytics.columns.customer"}}</th>
+                                    <th scope="col">{{t "rentals.analytics.columns.status"}}</th>
+                                    <th scope="col">{{t "rentals.analytics.columns.picked_up_at"}}</th>
+                                    <th scope="col">{{t "rentals.analytics.columns.due_at"}}</th>
+                                    <th scope="col" class="is-numeric">{{t "rentals.vehicle-tab.total"}}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each this.summary.recent as |rental|}}
+                                    <tr data-test-vehicle-recent>
+                                        <td><a href="#" class="rentals-link" {{on "click" (fn this.openRental rental)}}>{{rental.number}}</a></td>
+                                        <td>{{or rental.customer "—"}}</td>
+                                        <td><Rental::StatusBadge @status={{rental.status}} /></td>
+                                        <td>{{format-date rental.pickup_at dateStyle="medium" timeStyle="short"}}</td>
+                                        <td>{{format-date (or rental.returned_at rental.return_due_at) dateStyle="medium" timeStyle="short"}}</td>
+                                        <td class="is-numeric">{{format-currency rental.total rental.currency}}</td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                {{else}}
+                    <p class="rentals-muted">{{t "rentals.vehicle-tab.none"}}</p>
+                {{/if}}
+            </section>
+        {{else}}
+            <div class="rentals-empty" data-test-vehicle-not-rentable>
+                <span class="rentals-empty-icon"><FaIcon @icon="key" /></span>
+                <p class="rentals-empty-title">{{t "rentals.vehicle-tab.not-offered.title"}}</p>
+                <p class="rentals-empty-text">{{t "rentals.vehicle-tab.not-offered.text"}}</p>
+                {{#if this.canManageFleet}}
+                    <Button @type="primary" @icon="plus" @text={{t "rentals.vehicle-tab.not-offered.add"}} @onClick={{this.addToRentals}} data-test-vehicle-add />
+                {{/if}}
+            </div>
+        {{/if}}
+    {{/if}}
+</div>

@@ -1,0 +1,44 @@
+{{! One list on the Today screen: rentals with a time, who, which vehicle, and the next step. }}
+<section class="rentals-today-list {{if @tone (concat 'is-' @tone)}}" ...attributes>
+    <header class="rentals-today-list-head">
+        <h3>{{@title}}</h3>
+        <span class="rentals-count">{{@rows.length}}</span>
+    </header>
+    {{#if @isLoading}}
+        <p class="rentals-muted p-4"><Spinner class="mr-2" />{{t "rentals.today.loading"}}</p>
+    {{else if @rows.length}}
+        <ul>
+            {{#each @rows key="id" as |row|}}
+                <li class="rentals-today-row" data-test-today-row={{row.number}}>
+                    <button type="button" class="rentals-today-open" {{on "click" (fn @onOpen row)}}>
+                        <span class="rentals-today-time {{if row.late 'is-late'}}">
+                            <span class="sr-only">{{@timeLabel}}</span>
+                            {{format-date row.at hour="numeric" minute="2-digit"}}
+                            <span class="rentals-today-day">{{format-date row.at month="short" day="numeric"}}</span>
+                        </span>
+                        <span class="rentals-today-who">
+                            <span class="font-medium">{{or row.customer (t "rentals.details.none")}}</span>
+                            <span class="rentals-muted truncate">
+                                {{or row.number row.public_id}} · {{or row.vehicle "—"}}{{#if row.plate_number}} · {{row.plate_number}}{{/if}}
+                            </span>
+                            {{#if row.late}}
+                                <span class="rentals-flag is-warning">{{t "rentals.today.late-pickup"}}</span>
+                            {{/if}}
+                            {{#unless row.has_renter}}
+                                <span class="rentals-flag is-warning">{{t "rentals.today.no-renter"}}</span>
+                            {{/unless}}
+                            {{#if row.licence_warning}}
+                                <span class="rentals-flag is-danger">{{t "rentals.today.licence"}}</span>
+                            {{/if}}
+                        </span>
+                    </button>
+                    {{#if @canAct}}
+                        <Button @size="xs" @type="primary" @icon={{@actionIcon}} @text={{@actionText}} @onClick={{fn @onAct row}} data-test-today-act />
+                    {{/if}}
+                </li>
+            {{/each}}
+        </ul>
+    {{else}}
+        <p class="rentals-muted p-4">{{@emptyText}}</p>
+    {{/if}}
+</section>

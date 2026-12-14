@@ -1,0 +1,57 @@
+<div class="form-wrapper" data-test-rental-vehicle-form ...attributes>
+    <ContentPanel @title={{t "rentals.fleet.sections.vehicle"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="grid grid-cols-1 gap-2 lg:grid-cols-2 text-xs">
+            <InputGroup @name={{t "rentals.fleet.fields.vehicle"}} @wrapperClass="lg:col-span-2">
+                {{#if @resource.isNew}}
+                    <ModelSelect
+                        @modelName="vehicle"
+                        @selectedModel={{this.selectedVehicle}}
+                        @placeholder={{t "rentals.fleet.placeholders.vehicle"}}
+                        @triggerClass="form-select form-input"
+                        @infiniteScroll={{false}}
+                        @renderInPlace={{true}}
+                        @onChange={{this.selectVehicle}}
+                        data-test-field="vehicle"
+                        as |vehicle|
+                    >
+                        <div class="text-sm">{{or vehicle.display_name vehicle.name}}</div>
+                        {{#if vehicle.plate_number}}<div class="text-xs text-gray-400">{{vehicle.plate_number}}</div>{{/if}}
+                    </ModelSelect>
+                {{else}}
+                    <div class="form-input bg-gray-50 dark:bg-gray-800" data-test-vehicle-name>
+                        {{or @resource.name (t "rentals.fleet.vehicle-removed")}}
+                        {{#if @resource.plateNumber}}<span class="text-gray-400 ml-2">{{@resource.plateNumber}}</span>{{/if}}
+                    </div>
+                {{/if}}
+                <p class="rentals-help">{{t "rentals.fleet.help.vehicle"}}</p>
+            </InputGroup>
+            <InputGroup @name={{t "rentals.fleet.fields.class"}}>
+                <Input @value={{@resource.class}} @type="text" class="w-full form-input" placeholder={{t "rentals.fleet.placeholders.class"}} data-test-field="class" />
+                <p class="rentals-help">{{t "rentals.fleet.help.class"}}</p>
+            </InputGroup>
+            <InputGroup @name={{t "rentals.fleet.fields.rate_plan"}}>
+                <div class="fleetbase-power-select">
+                <PowerSelect
+                    @options={{this.ratePlans}}
+                    @selected={{this.selectedRatePlan}}
+                    @onChange={{this.selectRatePlan}}
+                    @placeholder={{t "rentals.fleet.placeholders.rate_plan"}}
+                    @triggerClass="form-select form-input"
+                    @allowClear={{true}}
+                    @renderInPlace={{true}}
+                    data-test-field="rate_plan"
+                    as |plan|
+                >
+                    <div class="text-sm">{{plan.name}} <span class="text-gray-400">{{plan.currency}}</span></div>
+                </PowerSelect>
+                </div>
+            </InputGroup>
+            <InputGroup @name={{t "rentals.fleet.fields.active"}} @wrapperClass="lg:col-span-2">
+                <Toggle @isToggled={{@resource.active}} @onToggle={{this.setActive}} @label={{t "rentals.fleet.help.active"}} />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.fleet.fields.notes"}} @wrapperClass="lg:col-span-2">
+                <Textarea @value={{@resource.notes}} class="w-full form-input" rows="3" placeholder={{t "rentals.fleet.placeholders.notes"}} data-test-field="notes" />
+            </InputGroup>
+        </div>
+    </ContentPanel>
+</div>

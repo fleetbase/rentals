@@ -1,0 +1,192 @@
+<Layout::Section::Header @title={{t "rentals.menu.calendar.label"}} @actionsWrapperClass="rentals-calendar-actions">
+    <div class="rentals-calendar-nav" role="group" aria-label={{t "rentals.calendar.navigate"}}>
+        <Button @size="sm" @icon="chevron-left" @onClick={{this.previous}} aria-label={{t "rentals.calendar.previous"}} data-test-calendar-previous />
+        <Button @size="sm" @text={{t "rentals.calendar.today"}} @onClick={{this.today}} data-test-calendar-today />
+        <Button @size="sm" @icon="chevron-right" @onClick={{this.next}} aria-label={{t "rentals.calendar.next"}} data-test-calendar-next />
+    </div>
+    <span class="rentals-calendar-period" aria-live="polite" data-test-calendar-period>{{this.periodText}}</span>
+    <div class="rentals-segmented" role="tablist" aria-label={{t "rentals.calendar.view-label"}} data-test-calendar-views>
+        {{#each this.viewChoices as |choice|}}
+            <button
+                type="button"
+                role="tab"
+                aria-selected={{if choice.active "true" "false"}}
+                class="rentals-segmented-item {{if choice.active 'is-active'}}"
+                data-test-calendar-view={{choice.id}}
+                {{on "click" (fn this.showView choice.id)}}
+            >
+                {{choice.label}}
+            </button>
+        {{/each}}
+    </div>
+    {{#if this.canRent}}
+        <Button @type="primary" @size="sm" @icon="plus" @text={{t "rentals.rentals.new"}} @onClick={{this.newRental}} data-test-calendar-new-rental />
+    {{/if}}
+</Layout::Section::Header>
+
+<Layout::Section::Body class="h-full">
+    <div class="rentals-calendar" data-test-rentals-calendar>
+        <div class="rentals-calendar-legend" data-test-calendar-legend>
+            <span class="rentals-legend-item"><span class="rentals-legend-swatch is-rental"></span>{{t "rentals.calendar.legend.rental"}}</span>
+            <span class="rentals-legend-item"><span class="rentals-legend-swatch is-block"></span>{{t "rentals.calendar.legend.block"}}</span>
+            <span class="rentals-legend-item"><span class="rentals-legend-swatch is-today"></span>{{t "rentals.calendar.legend.today"}}</span>
+            {{#if this.canSelect}}
+                <span class="rentals-calendar-hint">{{t "rentals.calendar.hint"}}</span>
+            {{/if}}
+        </div>
+
+        {{#if this.resources.length}}
+            <div class="rentals-calendar-body" style={{this.calendarRowStyle}} data-test-rentals-calendar-body>
+                <EventCalendar
+                    @view={{this.calendarView}}
+                    @resources={{this.resources}}
+                    @events={{this.events}}
+                    @editable={{this.canChange}}
+                    @selectable={{this.canSelect}}
+                    @height="100%"
+                    @headerToolbar={{this.headerToolbar}}
+                    @resourceLabelContent={{this.renderResourceLabel}}
+                    @eventContent={{this.renderEvent}}
+                    @onCalendarReady={{this.setCalendar}}
+                    @onDatesSet={{this.changePeriod}}
+                    @onSelect={{this.selectRange}}
+                    @onEventClick={{this.openBooking}}
+                    @onEventDrop={{this.moveBooking}}
+                    @onEventResize={{this.moveBooking}}
+                    @options={{this.calendarOptions}}
+                />
+            </div>
+        {{else}}
+            <div class="rentals-empty" data-test-calendar-empty>
+                <FaIcon @icon="car-side" @size="2x" class="rentals-empty-icon" />
+                <div class="rentals-empty-title">{{t "rentals.calendar.empty.title"}}</div>
+                <p class="rentals-empty-text">{{t "rentals.calendar.empty.description"}}</p>
+                {{#if (can "rentals create rental-vehicle")}}
+                    <Button @type="primary" @icon="plus" @text={{t "rentals.fleet.add"}} @onClick={{this.addVehicle}} />
+                {{/if}}
+            </div>
+        {{/if}}
+    </div>
+</Layout::Section::Body>
+
+{{#if this.panelOpen}}
+    <Overlay @isOpen={{true}} @position="right" @noBackdrop={{true}} @fullHeight={{true}} @width="400px" data-test-calendar-panel={{if this.draft "new" "existing"}}>
+        <Overlay::Header @title={{if this.draft (t "rentals.calendar.panel.new-title") (t "rentals.calendar.panel.block-title")}} @onPressCancel={{this.closePanel}} />
+        <Overlay::Body>
+            <div class="rentals-panel text-xs">
+                <div class="rentals-panel-vehicle" data-test-panel-vehicle>
+                    <FaIcon @icon="car-side" class="rentals-muted" />
+                    <div>
+                        <div class="font-semibold text-sm">{{this.panelVehicleName}}</div>
+                        {{#if this.panelVehicle.vehicle.plate_number}}
+                            <div class="rentals-muted">{{this.panelVehicle.vehicle.plate_number}}</div>
+                        {{/if}}
+                    </div>
+                </div>
+
+                {{#each (array this.panelKey) key="@identity" as |panelKey|}}
+                    <InputGroup @name={{t "rentals.calendar.panel.from"}}>
+                        <DateTimeInput
+                            class="form-input"
+                            @value={{this.panelRange.starts_at}}
+                            @onUpdate={{fn this.setPanelTime "starts_at"}}
+                            @disabled={{and this.selected (not this.canChange)}}
+                            data-test-panel-start
+                            data-test-key={{panelKey}}
+                        />
+                    </InputGroup>
+                    <InputGroup @name={{t "rentals.calendar.panel.to"}}>
+                        <DateTimeInput
+                            class="form-input"
+                            @value={{this.panelRange.ends_at}}
+                            @onUpdate={{fn this.setPanelTime "ends_at"}}
+                            @disabled={{and this.selected (not this.canChange)}}
+                            data-test-panel-end
+                        />
+                    </InputGroup>
+                {{/each}}
+
+                {{#if this.panelLength}}
+                    <p class="rentals-muted" data-test-panel-length>{{this.panelLength}}</p>
+                {{else}}
+                    <p class="text-red-500" data-test-panel-invalid>{{t "rentals.form.return-before-pickup"}}</p>
+                {{/if}}
+
+                {{#if this.panelConflict}}
+                    <div class="rentals-notice rentals-notice-warning" role="alert" data-test-panel-conflict>{{this.panelConflict}}</div>
+                {{/if}}
+                {{#if this.panelWarning}}
+                    <div class="rentals-notice rentals-notice-warning" role="alert" data-test-block-warning>{{this.panelWarning}}</div>
+                {{/if}}
+
+                {{#if this.draft}}
+                    {{#if this.canRent}}
+                        <section class="rentals-panel-choice">
+                            <h3 class="rentals-panel-choice-title">{{t "rentals.calendar.panel.rent-title"}}</h3>
+                            <p class="rentals-muted">{{t "rentals.calendar.panel.rent-body"}}</p>
+                            <Button
+                                @type="primary"
+                                @icon="file-contract"
+                                @text={{t "rentals.calendar.panel.rent"}}
+                                @disabled={{or (not this.canStartRental) this.panelConflict}}
+                                @onClick={{this.startRental}}
+                                data-test-panel-rent
+                            />
+                        </section>
+                    {{/if}}
+                    {{#if this.canBlock}}
+                        <section class="rentals-panel-choice">
+                            <h3 class="rentals-panel-choice-title">{{t "rentals.calendar.panel.block-choice-title"}}</h3>
+                            <p class="rentals-muted">{{t "rentals.calendar.panel.block-body"}}</p>
+                            <input
+                                type="text"
+                                class="w-full form-input"
+                                value={{this.reason}}
+                                placeholder={{t "rentals.calendar.reason-placeholder"}}
+                                aria-label={{t "rentals.calendar.reason"}}
+                                data-test-block-reason
+                                {{on "input" this.setReason}}
+                            />
+                            <Button
+                                @icon="ban"
+                                @text={{t "rentals.calendar.block"}}
+                                @isLoading={{this.placeBlock.isRunning}}
+                                @disabled={{or this.panelInvalid this.panelConflict}}
+                                @onClick={{perform this.placeBlock}}
+                                data-test-block-save
+                            />
+                        </section>
+                    {{/if}}
+                {{else if this.selected}}
+                    <InputGroup @name={{t "rentals.calendar.reason"}}>
+                        <input
+                            type="text"
+                            class="w-full form-input"
+                            value={{this.reason}}
+                            placeholder={{t "rentals.calendar.reason-placeholder"}}
+                            disabled={{not this.canChange}}
+                            data-test-block-reason
+                            {{on "input" this.setReason}}
+                        />
+                    </InputGroup>
+                    <div class="flex items-center gap-2">
+                        {{#if this.canChange}}
+                            <Button
+                                @type="primary"
+                                @icon="save"
+                                @text={{t "rentals.calendar.save"}}
+                                @isLoading={{this.saveBlock.isRunning}}
+                                @disabled={{or this.panelInvalid this.panelConflict}}
+                                @onClick={{perform this.saveBlock}}
+                                data-test-block-save
+                            />
+                        {{/if}}
+                        {{#if (can "rentals delete rental-booking")}}
+                            <Button @type="danger" @icon="trash" @text={{t "rentals.calendar.remove"}} @isLoading={{this.removeBlock.isRunning}} @onClick={{perform this.removeBlock}} data-test-block-remove />
+                        {{/if}}
+                    </div>
+                {{/if}}
+            </div>
+        </Overlay::Body>
+    </Overlay>
+{{/if}}

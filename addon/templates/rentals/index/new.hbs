@@ -1,0 +1,19 @@
+{{#if this.rental}}
+    <Layout::Resource::Panel
+        @resource={{this.rental}}
+        @controller={{this}}
+        @authSchema="rentals"
+        @modelName={{t "rentals.rentals.quote-resource"}}
+        @headerTitle={{t "rentals.rentals.new"}}
+        @saveTask={{this.save}}
+        @saveDisabled={{this.saveAndConfirm.isRunning}}
+        @actionButtons={{this.actionButtons}}
+        @onPressCancel={{this.cancel}}
+        @onOverlayReady={{fn (mut this.overlay)}}
+        @width="760px"
+    >
+        {{#each (array this.rental) key="@identity" as |rental|}}
+            <Rental::RentalForm @resource={{rental}} @externalContracts={{this.settings.external_contract_mode}} />
+        {{/each}}
+    </Layout::Resource::Panel>
+{{/if}}

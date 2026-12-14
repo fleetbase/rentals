@@ -1,0 +1,34 @@
+{{! A figure's value; see rentals-figure. }}
+<button type="button" class="rentals-widget-body" aria-label={{t "rentals.analytics.open" figure=@title}} {{on "click" this.open}}>
+    <span class="rentals-widget-icon" aria-hidden="true"><FaIcon @icon={{this.figure.icon}} /></span>
+    {{#if (and this.load.isRunning (not this.data))}}
+        <Spinner />
+    {{else if this.error}}
+        <span class="rentals-help-error" data-test-widget-error>{{this.error}}</span>
+    {{else if this.data}}
+        <span class="rentals-widget-figures">
+            {{#if (eq @figure "utilisation")}}
+                <span class="rentals-widget-value" data-test-widget-value>{{if (is-not-empty this.data.utilisation) (concat this.data.utilisation "%") "—"}}</span>
+                <span class="rentals-widget-note">{{t "rentals.analytics.figures.utilisation.note" days=this.data.rented_days idle=this.data.idle vehicles=this.data.vehicles}}</span>
+            {{else if (eq @figure "out")}}
+                <span class="rentals-widget-value" data-test-widget-value>{{this.data.out}}</span>
+                <span class="rentals-widget-note">{{t "rentals.analytics.figures.out.note" vehicles=this.data.vehicles}}</span>
+            {{else if (eq @figure "returns")}}
+                <span class="rentals-widget-value" data-test-widget-value>{{this.data.returns_due}}</span>
+                <span class="rentals-widget-note {{if this.data.overdue 'rentals-help-error'}}">{{t "rentals.analytics.figures.returns.note" overdue=this.data.overdue}}</span>
+            {{else if (eq @figure "revenue")}}
+                <span class="rentals-widget-value" data-test-widget-value>{{if this.primaryRevenue (format-currency this.primaryRevenue.amount this.primaryRevenue.currency) "—"}}</span>
+                <span class="rentals-widget-note">
+                    {{t "rentals.analytics.figures.revenue.note" started=this.data.started}}
+                    {{#each this.otherRevenue as |other|}} · {{format-currency other.amount other.currency}}{{/each}}
+                </span>
+            {{else if (eq @figure "length")}}
+                <span class="rentals-widget-value" data-test-widget-value>{{if (is-not-empty this.data.average_days) (t "rentals.analytics.figures.length.value" days=this.data.average_days) "—"}}</span>
+                <span class="rentals-widget-note">{{t "rentals.analytics.figures.length.note"}}</span>
+            {{else if (eq @figure "deposits")}}
+                <span class="rentals-widget-value" data-test-widget-value>{{if this.primaryDeposit (format-currency this.primaryDeposit.amount this.primaryDeposit.currency) "—"}}</span>
+                <span class="rentals-widget-note {{if this.data.deposits.refund_due 'rentals-help-error'}}">{{t "rentals.analytics.figures.deposits.note" held=this.data.deposits.held due=this.data.deposits.refund_due}}</span>
+            {{/if}}
+        </span>
+    {{/if}}
+</button>

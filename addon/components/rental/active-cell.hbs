@@ -1,0 +1,7 @@
+<Table::Cell::Base @column={{@column}}>
+    {{#if @value}}
+        <Badge @status="success" @hideStatusDot={{true}}>{{t "rentals.fleet.rentable"}}</Badge>
+    {{else}}
+        <Badge @status="warning" @hideStatusDot={{true}}>{{t "rentals.fleet.paused"}}</Badge>
+    {{/if}}
+</Table::Cell::Base>

@@ -1,0 +1,128 @@
+<Layout::Section::Body class="overflow-y-scroll h-full" data-test-rentals-reports>
+    <div class="rentals-reports">
+        <nav class="rentals-report-picker" aria-label={{t "rentals.analytics.choose-report"}} data-test-report-picker>
+            {{#each this.reports as |report|}}
+                <button
+                    type="button"
+                    class="rentals-report-choice {{if report.active 'is-active'}}"
+                    aria-pressed={{if report.active "true" "false"}}
+                    data-test-report={{report.id}}
+                    {{on "click" (fn this.chooseReport report)}}
+                >
+                    <span class="rentals-report-choice-title">{{report.label}}</span>
+                    <span class="rentals-report-choice-text">{{report.description}}</span>
+                </button>
+            {{/each}}
+        </nav>
+
+        <div class="rentals-report-main">
+            <div class="rentals-report-filters" data-test-report-filters>
+                {{#if this.usesPeriod}}
+                    <div class="rentals-report-filter">
+                        <label class="rentals-label" for="rentals-report-from">{{t "rentals.analytics.from"}}</label>
+                        <input id="rentals-report-from" type="date" class="form-input" value={{this.from}} max={{this.to}} data-test-report-from {{on "change" (fn this.setDate "from")}} />
+                    </div>
+                    <div class="rentals-report-filter">
+                        <label class="rentals-label" for="rentals-report-to">{{t "rentals.analytics.to"}}</label>
+                        <input id="rentals-report-to" type="date" class="form-input" value={{this.to}} min={{this.from}} data-test-report-to {{on "change" (fn this.setDate "to")}} />
+                    </div>
+                    <div class="rentals-report-filter">
+                        <label class="rentals-label" for="rentals-report-period">{{t "rentals.analytics.quick-period"}}</label>
+                        <select id="rentals-report-period" class="form-select" data-test-report-period {{on "change" this.choosePeriod}}>
+                            <option value="">{{t "rentals.analytics.choose-period"}}</option>
+                            {{#each this.periods as |period|}}
+                                <option value={{period.id}}>{{period.label}}</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                {{else}}
+                    <p class="rentals-notice rentals-notice-info rentals-report-now" data-test-report-now>{{t "rentals.analytics.position-now"}}</p>
+                {{/if}}
+                {{#if this.isRevenue}}
+                    <div class="rentals-report-filter">
+                        <label class="rentals-label" for="rentals-report-group">{{t "rentals.analytics.group-by"}}</label>
+                        <Select id="rentals-report-group" @options={{this.groups}} @optionLabel="label" @optionValue="id" @value={{this.group}} @onSelect={{this.setGroup}} data-test-report-group />
+                    </div>
+                {{/if}}
+                <div class="rentals-report-filter">
+                    <label class="rentals-label" for="rentals-report-class">{{t "rentals.analytics.class"}}</label>
+                    <select id="rentals-report-class" class="form-select" data-test-report-class {{on "change" this.setClass}}>
+                        <option value="" selected={{not this.class}}>{{t "rentals.analytics.all-classes"}}</option>
+                        {{#each this.classes as |name|}}
+                            <option value={{name}} selected={{eq name this.class}}>{{name}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+                <div class="rentals-report-filter rentals-report-filter-wide">
+                    <span class="rentals-label">{{t "rentals.analytics.vehicle"}}</span>
+                    <ModelSelect
+                        @modelName="rental-vehicle"
+                        @selectedModel={{this.selectedVehicle}}
+                        @placeholder={{t "rentals.analytics.any-vehicle"}}
+                        @triggerClass="form-select form-input"
+                        @infiniteScroll={{false}}
+                        @renderInPlace={{true}}
+                        @allowClear={{true}}
+                        @onChange={{this.setVehicle}}
+                        data-test-report-vehicle
+                        as |rentable|
+                    >
+                        <span>{{rentable.name}}</span>
+                        {{#if rentable.plateNumber}}<span class="rentals-muted"> · {{rentable.plateNumber}}</span>{{/if}}
+                    </ModelSelect>
+                </div>
+                <div class="rentals-report-filter rentals-report-filter-wide">
+                    <span class="rentals-label">{{t "rentals.analytics.customer"}}</span>
+                    <ModelSelect
+                        @modelName="customer"
+                        @selectedModel={{this.selectedCustomer}}
+                        @placeholder={{t "rentals.analytics.any-customer"}}
+                        @triggerClass="form-select form-input"
+                        @infiniteScroll={{false}}
+                        @renderInPlace={{true}}
+                        @allowClear={{true}}
+                        @onChange={{this.setCustomer}}
+                        data-test-report-customer
+                        as |customer|
+                    >
+                        {{customer.name}}
+                    </ModelSelect>
+                </div>
+                {{#if this.hasFilters}}
+                    <div class="rentals-report-filter rentals-report-filter-end">
+                        <Button @size="sm" @icon="xmark" @text={{t "rentals.analytics.clear-filters"}} @onClick={{this.clearFilters}} data-test-report-clear />
+                    </div>
+                {{/if}}
+            </div>
+
+            <header class="rentals-report-header">
+                <h1 class="rentals-analytics-title">{{this.current.label}}</h1>
+                <p class="rentals-muted">{{this.current.description}}</p>
+                {{#if this.result.ledger}}
+                    <p class="rentals-muted">{{t "rentals.analytics.ledger-note"}}</p>
+                {{/if}}
+            </header>
+
+            {{#if (and this.usesPeriod this.periodError)}}
+                <p class="rentals-notice rentals-notice-danger" role="alert" data-test-report-error>{{this.periodError}}</p>
+            {{else if this.error}}
+                <div class="rentals-notice rentals-notice-danger" role="alert" data-test-report-error>
+                    <span>{{this.error}}</span>
+                    <Button @size="xs" @icon="refresh" @text={{t "rentals.analytics.try-again"}} @onClick={{perform this.run}} />
+                </div>
+            {{else if (and this.run.isRunning (not this.result))}}
+                <div class="rentals-report-loading"><Spinner /> <span class="rentals-muted">{{t "rentals.analytics.loading"}}</span></div>
+            {{else if this.result}}
+                <div class="rentals-report-tables {{if this.run.isRunning 'is-refreshing'}}" aria-busy={{if this.run.isRunning "true" "false"}}>
+                    {{#if this.isEmpty}}
+                        <p class="rentals-muted" data-test-report-nothing>{{if this.hasFilters (t "rentals.analytics.nothing-filtered") (t "rentals.analytics.nothing")}}</p>
+                    {{/if}}
+                    {{#each this.result.tables key="id" as |table|}}
+                        <Analytics::ReportTable @table={{table}} @onOpenRental={{this.openRental}} @onExport={{if this.canExport this.exportTable}} />
+                    {{/each}}
+                </div>
+            {{/if}}
+        </div>
+    </div>
+    <Spacer @height="200px" />
+</Layout::Section::Body>

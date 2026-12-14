@@ -1,0 +1,98 @@
+{{! Check-out and check-in records of a rental, with its signed agreement. }}
+<div class="rentals-handover-history" data-test-handover-history>
+    {{#if this.error}}
+        <div class="rentals-notice rentals-notice-warning" role="alert">{{this.error}}</div>
+    {{else if (and this.load.isRunning (not this.record))}}
+        <p class="rentals-muted"><Spinner class="mr-2" />{{t "rentals.handover.history.loading"}}</p>
+    {{else}}
+        {{#if this.agreement}}
+            <div class="rentals-document mb-4" data-test-agreement>
+                <FaIcon @icon="file-signature" class="rentals-document-icon" />
+                <div class="rentals-document-text">
+                    <div class="font-medium">{{t "rentals.handover.history.agreement"}}</div>
+                    <div class="rentals-muted truncate">{{this.agreement.name}} · {{this.agreement.sizeText}}</div>
+                </div>
+                <Button @size="xs" @icon="download" @text={{t "rentals.handover.history.download"}} @isLoading={{this.open.isRunning}} @onClick={{this.openAgreement}} data-test-agreement-open />
+            </div>
+        {{/if}}
+
+        {{#each this.handovers key="uuid" as |handover|}}
+            <section class="rentals-handover-record" data-test-handover-record={{handover.kind}}>
+                <header class="rentals-handover-record-head">
+                    <span class="font-semibold">{{handover.title}}</span>
+                    <span class="rentals-muted">
+                        {{format-date handover.performed_at dateStyle="medium" timeStyle="short"}}{{#if handover.performed_by}} · {{t "rentals.handover.history.by" name=handover.performed_by}}{{/if}}
+                    </span>
+                </header>
+                <dl class="rentals-facts">
+                    <div>
+                        <dt>{{t "rentals.handover.history.odometer"}}</dt>
+                        <dd>{{rentals-number handover.odometer}} {{or @rental.distance_unit "km"}}</dd>
+                    </div>
+                    <div>
+                        <dt>{{t "rentals.handover.fuel.label"}}</dt>
+                        <dd>{{rentals-fuel handover.fuel_eighths}}</dd>
+                    </div>
+                </dl>
+
+                {{#if handover.checklistRows.length}}
+                    <ul class="rentals-checklist-result">
+                        {{#each handover.checklistRows as |row|}}
+                            <li class={{if row.present "is-present" "is-missing"}}>
+                                <FaIcon @icon={{if row.present "check" "xmark"}} class="mr-1" />{{row.item}}
+                                <span class="sr-only">{{t (if row.present "rentals.handover.history.present" "rentals.handover.history.missing")}}</span>
+                            </li>
+                        {{/each}}
+                    </ul>
+                {{/if}}
+
+                {{#if handover.damages.length}}
+                    <div class="rentals-subhead mt-3">{{t (if (eq handover.kind "check_out") "rentals.handover.history.damage-out" "rentals.handover.history.damage-in")}}</div>
+                    <ul class="rentals-damage-list">
+                        {{#each handover.damages key="uuid" as |damage|}}
+                            <li>
+                                <span class="font-medium">{{damage.area}}</span>
+                                {{#if damage.description}}<span class="rentals-muted"> — {{damage.description}}</span>{{/if}}
+                                <span class="rentals-severity is-{{damage.severity}}">{{t (concat "rentals.handover.severity." damage.severity)}}</span>
+                                {{#if damage.chargeable}}
+                                    <span class="rentals-muted">· {{t "rentals.handover.history.charged" amount=(format-currency damage.estimated_cost @rental.currency)}}</span>
+                                {{/if}}
+                                {{#if damage.photos.length}}
+                                    <Rental::PhotoStrip @photos={{damage.photos}} @onOpen={{this.openPhoto}} @compact={{true}} />
+                                {{/if}}
+                            </li>
+                        {{/each}}
+                    </ul>
+                {{/if}}
+
+                {{#if handover.photos.length}}
+                    <div class="rentals-subhead mt-3">{{t "rentals.handover.sections.photos"}}</div>
+                    <Rental::PhotoStrip @photos={{handover.photos}} @onOpen={{this.openPhoto}} />
+                {{/if}}
+
+                {{#if handover.notes}}
+                    <p class="whitespace-pre-line mt-3">{{handover.notes}}</p>
+                {{/if}}
+
+                {{#if (or handover.signatures.customer handover.signatures.staff)}}
+                    <div class="rentals-signatures is-readonly mt-3">
+                        {{#if handover.signatures.customer}}
+                            <figure>
+                                <img src={{handover.signatures.customer}} alt={{t "rentals.handover.customer-signature"}} />
+                                <figcaption class="rentals-muted">{{t "rentals.handover.history.signed-by" name=(or handover.signer_name "")}}</figcaption>
+                            </figure>
+                        {{/if}}
+                        {{#if handover.signatures.staff}}
+                            <figure>
+                                <img src={{handover.signatures.staff}} alt={{t "rentals.handover.staff-signature"}} />
+                                <figcaption class="rentals-muted">{{t "rentals.handover.staff-signature"}}</figcaption>
+                            </figure>
+                        {{/if}}
+                    </div>
+                {{/if}}
+            </section>
+        {{else}}
+            <p class="rentals-muted">{{t "rentals.handover.history.empty"}}</p>
+        {{/each}}
+    {{/if}}
+</div>

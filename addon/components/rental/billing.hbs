@@ -1,0 +1,51 @@
+{{! How the rental is billed: Ledger invoices, or the charges statement without Ledger. }}
+<div class="rentals-billing" data-test-billing>
+    {{#if this.invoices.length}}
+        <ul class="rentals-invoice-list">
+            {{#each this.invoices key="uuid" as |invoice|}}
+                <li class="rentals-invoice" data-test-invoice={{invoice.number}}>
+                    <div class="rentals-invoice-main">
+                        <div class="font-medium">{{invoice.number}}</div>
+                        <Badge @type={{invoice.badge}} @text={{invoice.statusLabel}} @disableHumanize={{true}} data-test-invoice-status />
+                    </div>
+                    <div class="rentals-invoice-figures">
+                        <div>{{format-currency invoice.total invoice.currency}}</div>
+                        {{#if invoice.balance}}
+                            <div class="rentals-muted" data-test-invoice-balance>{{t "rentals.billing.balance" amount=(format-currency invoice.balance invoice.currency)}}</div>
+                        {{else}}
+                            <div class="rentals-muted">{{t "rentals.billing.settled"}}</div>
+                        {{/if}}
+                    </div>
+                    <Button @size="xs" @icon="arrow-up-right-from-square" @text={{t "rentals.billing.open-invoice"}} @onClick={{fn this.openInvoice invoice}} data-test-invoice-open />
+                </li>
+            {{/each}}
+        </ul>
+    {{/if}}
+
+    {{#if @rental.paid_at}}
+        <div class="rentals-notice rentals-notice-success mt-3" data-test-billing-paid>
+            <FaIcon @icon="circle-check" class="mr-2" />
+            <span>{{t "rentals.billing.paid-on" date=(format-date @rental.paid_at dateStyle="medium")}}</span>
+        </div>
+    {{else if (and (eq @rental.status "closed") this.invoices.length)}}
+        <p class="rentals-help mt-3" data-test-billing-awaiting>{{t "rentals.billing.awaiting" amount=(format-currency this.outstanding @rental.currency)}}</p>
+    {{/if}}
+
+    {{#if this.isStatement}}
+        <div class="flex items-center justify-between gap-3 {{if this.invoices.length 'mt-3'}}" data-test-billing-statement>
+            <p class="rentals-muted">{{t "rentals.billing.statement-note"}}</p>
+            {{#if @rental.statement_file_uuid}}
+                <Button @size="sm" @icon="file-pdf" @text={{t "rentals.billing.open-statement"}} @isLoading={{this.openStatement.isRunning}} @onClick={{perform this.openStatement}} data-test-statement-open />
+            {{/if}}
+        </div>
+    {{else if (not this.invoices.length)}}
+        <p class="rentals-muted" data-test-billing-empty>{{t (if (eq this.ledger false) "rentals.billing.none-statement" "rentals.billing.none")}}</p>
+    {{/if}}
+
+    {{#if this.canInvoiceNow}}
+        <div class="flex items-center justify-between gap-3 mt-3">
+            <p class="rentals-help">{{t "rentals.billing.invoice-now-help" amount=(format-currency @rental.unbilled_total @rental.currency)}}</p>
+            <Button @size="sm" @icon="file-invoice-dollar" @text={{t "rentals.billing.invoice-now"}} @onClick={{this.invoiceNow}} data-test-invoice-now />
+        </div>
+    {{/if}}
+</div>

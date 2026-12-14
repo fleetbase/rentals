@@ -1,0 +1,275 @@
+{{! The check-out or check-in form. The panel around it holds the button that sends it. }}
+<div class="rentals-handover text-xs" data-test-handover={{@draft.kind}}>
+    {{#if this.isCheckOut}}
+        <ContentPanel @title={{t "rentals.handover.sections.renter"}} @open={{true}} @wrapperClass="bordered-top">
+            {{#if this.renter}}
+                <dl class="rentals-facts mb-4">
+                    <div>
+                        <dt>{{t "rentals.form.fields.renter"}}</dt>
+                        <dd class="font-medium" data-test-handover-renter>{{this.renter.name}}</dd>
+                    </div>
+                    <div>
+                        <dt>{{t "rentals.handover.licence"}}</dt>
+                        <dd>
+                            {{#if this.renter.licence_number}}<div>{{this.renter.licence_number}}</div>{{/if}}
+                            {{#if this.renter.licence_expires_at}}
+                                <div class="rentals-muted">{{t "rentals.details.licence-expires" date=(format-date this.renter.licence_expires_at dateStyle="medium")}}</div>
+                            {{else}}
+                                <div class="rentals-muted">{{t "rentals.handover.no-expiry"}}</div>
+                            {{/if}}
+                        </dd>
+                    </div>
+                </dl>
+                {{#if this.rental.licence_warning}}
+                    <div class="rentals-notice rentals-notice-danger mb-3" role="alert" data-test-handover-licence-warning>
+                        <FaIcon @icon="id-card" class="mr-2" />
+                        <span>{{t "rentals.handover.licence-warning"}}</span>
+                    </div>
+                {{/if}}
+                <label class="rentals-check" data-test-handover-licence-checked>
+                    <input type="checkbox" checked={{@draft.licence_checked}} {{on "change" this.setLicenceChecked}} />
+                    <span>{{t "rentals.handover.licence-checked"}}</span>
+                </label>
+            {{else}}
+                <div class="rentals-notice rentals-notice-warning" role="alert" data-test-handover-no-renter>
+                    <FaIcon @icon="user-slash" class="mr-2" />
+                    <div>
+                        <div class="font-medium">{{t "rentals.handover.no-renter"}}</div>
+                        <div class="mt-1">{{t "rentals.handover.no-renter-body"}}</div>
+                        {{#if @onEditRental}}
+                            <Button @size="xs" @icon="pencil" @text={{t "rentals.handover.choose-renter"}} @onClick={{@onEditRental}} class="mt-2" data-test-handover-edit-rental />
+                        {{/if}}
+                    </div>
+                </div>
+            {{/if}}
+        </ContentPanel>
+    {{/if}}
+
+    <ContentPanel @title={{t "rentals.handover.sections.readings"}} @open={{true}} @wrapperClass="bordered-top">
+        {{#if this.checkOut}}
+            <p class="rentals-muted mb-3" data-test-handover-out-readings>
+                {{t "rentals.handover.at-check-out" odometer=(rentals-number this.checkOut.odometer) unit=(or this.rental.distance_unit "km") fuel=(rentals-fuel this.checkOut.fuel_eighths)}}
+            </p>
+        {{/if}}
+        <div class="rentals-handover-readings">
+            <InputGroup @name={{t "rentals.handover.odometer" unit=(or this.rental.distance_unit "km")}}>
+                <input
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    class="w-full form-input {{if @draft.odometerBelow 'is-invalid'}}"
+                    value={{@draft.odometer}}
+                    placeholder={{if @lastOdometer (rentals-number @lastOdometer) (t "rentals.handover.odometer-placeholder")}}
+                    aria-invalid={{if @draft.odometerBelow "true" "false"}}
+                    data-test-handover-odometer
+                    {{on "input" this.setOdometer}}
+                />
+                {{#if @draft.odometerBelow}}
+                    <p class="rentals-help rentals-help-error">{{t "rentals.handover.missing.odometer-below" reading=(rentals-number @draft.minOdometer)}}</p>
+                {{else if @lastOdometer}}
+                    <p class="rentals-help">{{t "rentals.handover.odometer-last" reading=(rentals-number @lastOdometer)}}</p>
+                {{/if}}
+            </InputGroup>
+            <InputGroup @name={{t "rentals.handover.fuel.label"}}>
+                <div class="rentals-fuel" role="radiogroup" aria-label={{t "rentals.handover.fuel.label"}} data-test-handover-fuel>
+                    {{#each this.fuelChoices as |choice|}}
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked={{if choice.active "true" "false"}}
+                            title={{choice.title}}
+                            class="rentals-fuel-step {{if choice.active 'is-active'}}"
+                            data-test-fuel={{choice.value}}
+                            {{on "click" (fn this.setFuel choice.value)}}
+                        >
+                            {{choice.label}}
+                        </button>
+                    {{/each}}
+                </div>
+            </InputGroup>
+        </div>
+
+        {{#if this.checklist.length}}
+            <fieldset class="rentals-checklist" data-test-handover-checklist>
+                <legend>{{t "rentals.settings.fields.checklist_items"}}</legend>
+                {{#each this.checklist as |entry|}}
+                    <label class="rentals-check">
+                        <input type="checkbox" checked={{entry.checked}} {{on "change" (fn this.setChecklist entry.item)}} />
+                        <span>{{entry.item}}</span>
+                    </label>
+                {{/each}}
+            </fieldset>
+        {{/if}}
+    </ContentPanel>
+
+    <ContentPanel @title={{t "rentals.handover.sections.damage"}} @open={{true}} @wrapperClass="bordered-top">
+        {{#if this.knownDamage.length}}
+            <div class="mb-4" data-test-handover-known-damage>
+                <div class="rentals-subhead">{{t "rentals.handover.known-damage"}}</div>
+                <ul class="rentals-damage-list">
+                    {{#each this.knownDamage key="uuid" as |damage|}}
+                        <li>
+                            <span class="font-medium">{{damage.area}}</span>
+                            {{#if damage.description}}<span class="rentals-muted"> — {{damage.description}}</span>{{/if}}
+                            <span class="rentals-severity is-{{damage.severity}}">{{t (concat "rentals.handover.severity." damage.severity)}}</span>
+                        </li>
+                    {{/each}}
+                </ul>
+            </div>
+        {{/if}}
+
+        {{#each @draft.damages key="key" as |damage index|}}
+            <div class="rentals-damage-row" data-test-damage-row={{index}}>
+                <div class="rentals-damage-fields">
+                    <InputGroup @name={{t "rentals.handover.damage.area"}}>
+                        <input type="text" class="w-full form-input" value={{damage.area}} maxlength="120" placeholder={{t "rentals.handover.damage.area-placeholder"}} data-test-damage-area {{on "input" (fn this.setDamage damage "area")}} />
+                    </InputGroup>
+                    <InputGroup @name={{t "rentals.handover.damage.severity"}}>
+                        <Select @options={{this.severities}} @optionLabel="label" @optionValue="value" @value={{damage.severity}} @onSelect={{fn this.setSeverity damage}} class="w-full" data-test-damage-severity />
+                    </InputGroup>
+                    <InputGroup @name={{t "rentals.handover.damage.description"}} class="rentals-damage-wide">
+                        <input type="text" class="w-full form-input" value={{damage.description}} maxlength="1000" placeholder={{t "rentals.handover.damage.description-placeholder"}} data-test-damage-description {{on "input" (fn this.setDamage damage "description")}} />
+                    </InputGroup>
+                    {{#unless this.isCheckOut}}
+                        <InputGroup @name={{t "rentals.handover.damage.cost"}}>
+                            <MoneyInput class="w-full" @value={{damage.estimated_cost}} @currency={{@currency}} @onChange={{fn this.setDamageCost damage}} data-test-damage-cost />
+                        </InputGroup>
+                        <InputGroup @name={{t "rentals.handover.damage.charge"}}>
+                            <label class="rentals-check mt-2">
+                                <input type="checkbox" checked={{damage.chargeable}} disabled={{not damage.estimated_cost}} {{on "change" (fn this.setChargeable damage)}} data-test-damage-chargeable />
+                                <span>{{t "rentals.handover.damage.chargeable"}}</span>
+                            </label>
+                        </InputGroup>
+                    {{/unless}}
+                </div>
+                <div class="rentals-damage-actions">
+                    <Rental::PhotoStrip
+                        @photos={{damage.photos}}
+                        @accept={{this.photoAccept}}
+                        @isUploading={{this.uploadPhotos.isRunning}}
+                        @onChoose={{fn this.choosePhotos damage}}
+                        @onRemove={{this.removePhoto}}
+                        @damage={{damage}}
+                        @compact={{true}}
+                    />
+                    <Button @size="xs" @type="danger" @icon="trash" @text={{t "rentals.handover.damage.remove"}} @onClick={{fn this.removeDamage damage}} data-test-damage-remove />
+                </div>
+            </div>
+        {{/each}}
+
+        <Button @size="sm" @icon="plus" @text={{t (if this.isCheckOut "rentals.handover.damage.add-existing" "rentals.handover.damage.add-new")}} @onClick={{this.addDamage}} data-test-damage-add />
+        {{#unless @draft.damages.length}}
+            <p class="rentals-help">{{t (if this.isCheckOut "rentals.handover.damage.help-out" "rentals.handover.damage.help-in")}}</p>
+        {{/unless}}
+    </ContentPanel>
+
+    <ContentPanel @title={{t "rentals.handover.sections.photos"}} @open={{true}} @wrapperClass="bordered-top">
+        <Rental::PhotoStrip
+            @photos={{@draft.photos}}
+            @accept={{this.photoAccept}}
+            @isUploading={{this.uploadPhotos.isRunning}}
+            @onChoose={{fn this.choosePhotos null}}
+            @onRemove={{this.removePhoto}}
+        />
+        <p class="rentals-help">{{t "rentals.handover.photos.help"}}</p>
+    </ContentPanel>
+
+    {{#unless this.isCheckOut}}
+        <ContentPanel @title={{t "rentals.handover.sections.charges"}} @open={{true}} @wrapperClass="bordered-top">
+            <div data-test-handover-charges aria-live="polite">
+                {{#if this.previewError}}
+                    <div class="rentals-notice rentals-notice-warning" role="alert">{{this.previewError}}</div>
+                {{else if this.preview}}
+                    {{#if this.preview.lines.length}}
+                        <Rental::PriceSummary @lines={{this.preview.lines}} @subtotal={{this.preview.subtotal}} @tax={{this.preview.tax}} @total={{this.previewTotal}} @currency={{this.preview.currency}} />
+                    {{else}}
+                        <p class="rentals-muted">{{t "rentals.handover.charges.none"}}</p>
+                    {{/if}}
+                {{else if this.refreshPreview.isRunning}}
+                    <p class="rentals-muted"><Spinner class="mr-2" />{{t "rentals.handover.charges.working"}}</p>
+                {{else}}
+                    <p class="rentals-muted">{{t "rentals.handover.charges.waiting"}}</p>
+                {{/if}}
+                <p class="rentals-help">{{t "rentals.handover.charges.help"}}</p>
+            </div>
+        </ContentPanel>
+    {{/unless}}
+
+    <ContentPanel @title={{t "rentals.form.fields.notes"}} @open={{true}} @wrapperClass="bordered-top">
+        <textarea
+            class="w-full form-input"
+            rows="3"
+            maxlength="5000"
+            value={{@draft.notes}}
+            placeholder={{t (if this.isCheckOut "rentals.handover.notes-out" "rentals.handover.notes-in")}}
+            aria-label={{t "rentals.form.fields.notes"}}
+            data-test-handover-notes
+            {{on "input" (fn this.setText "notes")}}
+        ></textarea>
+    </ContentPanel>
+
+    <ContentPanel @title={{t (if this.isCheckOut "rentals.handover.sections.sign" "rentals.handover.sections.sign-optional")}} @open={{true}} @wrapperClass="bordered-top">
+        {{#if this.isCheckOut}}
+            {{#if this.terms}}
+                <details class="rentals-terms" data-test-handover-terms>
+                    <summary>{{t "rentals.handover.terms"}}</summary>
+                    <div class="whitespace-pre-line">{{this.terms}}</div>
+                </details>
+            {{/if}}
+            <p class="rentals-muted mb-3">
+                {{t (if this.agreementOff "rentals.handover.sign-external" "rentals.handover.sign-help")}}
+            </p>
+        {{else}}
+            <p class="rentals-muted mb-3">{{t "rentals.handover.sign-in-help"}}</p>
+        {{/if}}
+
+        <InputGroup @name={{t "rentals.handover.signer"}}>
+            <input type="text" class="w-full form-input" maxlength="191" value={{@draft.signer_name}} placeholder={{t "rentals.handover.signer-placeholder"}} autocomplete="off" data-test-handover-signer {{on "input" (fn this.setText "signer_name")}} />
+        </InputGroup>
+        <div class="rentals-signatures">
+            <div data-test-signature="customer">
+                <div class="rentals-subhead">{{t "rentals.handover.customer-signature"}}</div>
+                <SignaturePad
+                    @height={{150}}
+                    @onChange={{fn this.setSignature "customer_signature"}}
+                    @placeholder={{t "rentals.handover.sign-here"}}
+                    @clearLabel={{t "rentals.handover.clear"}}
+                    @undoLabel={{t "rentals.handover.undo"}}
+                    @alt={{t "rentals.handover.customer-signature"}}
+                />
+            </div>
+            <div data-test-signature="staff">
+                <div class="rentals-subhead">{{t "rentals.handover.staff-signature"}}</div>
+                <SignaturePad
+                    @height={{150}}
+                    @onChange={{fn this.setSignature "staff_signature"}}
+                    @placeholder={{t "rentals.handover.sign-here"}}
+                    @clearLabel={{t "rentals.handover.clear"}}
+                    @undoLabel={{t "rentals.handover.undo"}}
+                    @alt={{t "rentals.handover.staff-signature"}}
+                />
+            </div>
+        </div>
+    </ContentPanel>
+
+    <div class="rentals-handover-footer {{if this.missingText.length 'has-missing'}}">
+        {{#if this.missingText.length}}
+            <p class="rentals-missing" data-test-handover-missing>
+                <span class="font-medium">{{t "rentals.handover.still-needed"}}:</span>
+                {{#each this.missingText as |text index|}}{{if index " · "}}<span data-test-missing-item>{{text}}</span>{{/each}}
+            </p>
+        {{/if}}
+        <div class="flex items-center justify-end gap-2 shrink-0">
+            <Button @text={{t "rentals.handover.cancel"}} @onClick={{@onCancel}} @disabled={{@isSubmitting}} data-test-handover-cancel />
+            <Button
+                @type="primary"
+                @icon={{if this.isCheckOut "key" "flag-checkered"}}
+                @text={{t (if this.isCheckOut "rentals.handover.submit-out" "rentals.handover.submit-in")}}
+                @onClick={{@onSubmit}}
+                @isLoading={{@isSubmitting}}
+                @disabled={{or (not @draft.isReady) this.uploadPhotos.isRunning}}
+                data-test-handover-submit
+            />
+        </div>
+    </div>
+</div>

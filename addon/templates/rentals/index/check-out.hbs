@@ -1,0 +1,26 @@
+<Layout::Resource::Panel
+    @resource={{this.rental}}
+    @controller={{this}}
+    @authSchema="rentals"
+    @headerTitle={{this.title}}
+    @actionButtons={{this.actionButtons}}
+    @onPressCancel={{this.cancel}}
+    @onOverlayReady={{fn (mut this.overlay)}}
+    @width="760px"
+>
+    {{#if this.draft}}
+        <Rental::Handover
+            @draft={{this.draft}}
+            @rental={{this.rental}}
+            @settings={{this.settings}}
+            @currency={{this.currency}}
+            @checkOut={{this.checkOut}}
+            @knownDamage={{this.record.known_damage}}
+            @lastOdometer={{this.lastOdometer}}
+            @onEditRental={{this.editRental}}
+            @onSubmit={{perform this.submit}}
+            @isSubmitting={{this.submit.isRunning}}
+            @onCancel={{this.cancel}}
+        />
+    {{/if}}
+</Layout::Resource::Panel>

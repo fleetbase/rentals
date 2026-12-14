@@ -1,0 +1,12 @@
+<Layout::Resource::Panel
+    @resource={{@model}}
+    @controller={{this}}
+    @authSchema="rentals"
+    @modelName={{t "rentals.fleet.resource"}}
+    @headerTitle={{t "rentals.fleet.edit-named" name=(or @model.name (t "rentals.fleet.vehicle-removed"))}}
+    @saveTask={{this.save}}
+    @onPressCancel={{this.cancel}}
+    @onOverlayReady={{fn (mut this.overlay)}}
+>
+    <Rental::VehicleForm @resource={{@model}} />
+</Layout::Resource::Panel>

@@ -1,0 +1,49 @@
+{{! One table of a fixed report. }}
+<section class="rentals-report-table" data-test-report-table={{@table.id}} ...attributes>
+    <header class="rentals-report-table-head">
+        <h3 class="rentals-report-table-title">{{this.title}}</h3>
+        <span class="rentals-muted">{{t "rentals.analytics.row-count" count=@table.rows.length}}</span>
+        {{#if (and @onExport @table.rows.length)}}
+            <Button @size="xs" @icon="file-csv" @text={{t "rentals.analytics.export"}} @onClick={{fn @onExport @table}} data-test-export={{@table.id}} />
+        {{/if}}
+    </header>
+    {{#if @table.rows.length}}
+        <div class="rentals-report-scroll">
+            <table class="rentals-report-grid">
+                <thead>
+                    <tr>
+                        {{#each this.columns as |column|}}
+                            <th scope="col" class={{if column.numeric "is-numeric"}}>{{column.label}}</th>
+                        {{/each}}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.rows as |row|}}
+                        <tr data-test-report-row>
+                            {{#each row.cells as |cell|}}
+                                <td class="{{if cell.numeric 'is-numeric'}} {{if cell.warn 'is-warn'}}" data-test-cell={{cell.key}}>
+                                    {{#if cell.link}}
+                                        <a href="#" class="rentals-link" {{on "click" (fn this.open cell.link)}}>{{cell.text}}</a>
+                                    {{else}}
+                                        {{cell.text}}
+                                    {{/if}}
+                                </td>
+                            {{/each}}
+                        </tr>
+                    {{/each}}
+                </tbody>
+                {{#if this.totals}}
+                    <tfoot>
+                        <tr data-test-report-totals>
+                            {{#each this.totals as |cell|}}
+                                <td class={{if cell.numeric "is-numeric"}} data-test-total={{cell.key}}>{{cell.text}}</td>
+                            {{/each}}
+                        </tr>
+                    </tfoot>
+                {{/if}}
+            </table>
+        </div>
+    {{else}}
+        <p class="rentals-report-empty" data-test-report-empty>{{t "rentals.analytics.no-rows"}}</p>
+    {{/if}}
+</section>

@@ -1,0 +1,12 @@
+<Layout::Resource::Panel
+    @resource={{this.plan}}
+    @controller={{this}}
+    @authSchema="rentals"
+    @modelName={{t "rentals.rate-plans.resource"}}
+    @headerTitle={{t "rentals.rate-plans.new"}}
+    @saveTask={{this.save}}
+    @onPressCancel={{this.cancel}}
+    @onOverlayReady={{fn (mut this.overlay)}}
+>
+    <Rental::RatePlanForm @resource={{this.plan}} />
+</Layout::Resource::Panel>

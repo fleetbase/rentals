@@ -1,0 +1,13 @@
+<Layout::Resource::Panel
+    @resource={{@model}}
+    @controller={{this}}
+    @authSchema="rentals"
+    @modelName={{t "rentals.rentals.resource"}}
+    @headerTitle={{t "rentals.rentals.edit-named" reference=(or @model.number (t "rentals.rentals.quote"))}}
+    @saveTask={{this.save}}
+    @onPressCancel={{this.cancel}}
+    @onOverlayReady={{fn (mut this.overlay)}}
+    @width="760px"
+>
+    <Rental::RentalForm @resource={{@model}} @externalContracts={{or this.settings.external_contract_mode @model.external_contract_ref}} />
+</Layout::Resource::Panel>

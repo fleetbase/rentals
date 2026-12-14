@@ -1,0 +1,953 @@
+rentals:
+    common:
+        cancel: Cancel
+    extension-name: Vehicle Rentals
+    menu:
+        search-placeholder: Search Rentals...
+        today:
+            label: Today
+            description: Pick-ups due, returns due, overdue returns and vehicles out.
+        calendar:
+            label: Calendar
+            description: Every rentable vehicle by day, with its bookings.
+        rentals:
+            label: Rentals
+            description: Every rental, from quote to closed.
+        fleet:
+            label: Rental fleet
+            description: The Fleet-Ops vehicles you rent out, with their class and rate plan.
+        rate-plans:
+            label: Rate plans
+            description: Hourly, daily, weekly and monthly prices, distance allowance and deposit.
+        renters:
+            label: Renters
+            description: Renter profiles with licence expiry and verification state.
+        analytics:
+            label: Analytics
+            description: Rental dashboard, reports and custom reports.
+        analytics-dashboard:
+            label: Dashboard
+            description: Utilisation, vehicles out, returns due, revenue and deposits to refund.
+        analytics-reports:
+            label: Reports
+            description: Utilisation, revenue, hire register, damage and charges, overdue and deposits.
+        analytics-custom-reports:
+            label: Custom reports
+            description: Build your own reports on rentals, bookings, charges, damage and handovers.
+        settings:
+            label: Settings
+            description: Numbering, tax rate, grace period, checklist, agreement template and reminders.
+    placeholder:
+        note: This screen is not built yet.
+    calendar:
+        hint: Drag across a vehicle's row to rent or block it. Click a bar to open it.
+        navigate: Move through the calendar
+        previous: Previous period
+        next: Next period
+        today: Today
+        view-label: Period shown
+        views:
+            week: Week
+            two-weeks: 2 weeks
+            month: Month
+        legend:
+            rental: Rental
+            block: Blocked
+            today: Today
+        empty:
+            title: No vehicles to show
+            description: The calendar shows the vehicles in your rental fleet. Add a Fleet-Ops vehicle to the rental fleet to start.
+        panel:
+            new-title: Selected period
+            block-title: Blocked time
+            from: From
+            to: Until
+            rent-title: Rent it out
+            rent-body: Start a quote for this vehicle and period. Nothing is booked until the quote is confirmed.
+            rent: Start a rental
+            block-choice-title: Keep it off the road
+            block-body: Block the vehicle for a service, repair or private use. Nobody can rent it in this period.
+        conflict: 'This overlaps {booking} on the same vehicle.'
+        blocked: Blocked
+        rental: Rental
+        reason: Reason
+        reason-placeholder: e.g. Service, repair or private use
+        block: Block vehicle
+        remove: Remove block
+        save: Save
+        cancel: Cancel
+        close: Close
+        paused: This vehicle is paused in the rental fleet. It can be blocked but not rented.
+        paused-short: Paused
+        unavailable-short: '{status} in Fleet-Ops'
+        not-available: 'This vehicle is "{status}" in Fleet-Ops. Check it will be free before the pick-up.'
+        blocked-success: Vehicle blocked.
+        saved-success: Block saved.
+        removed-success: Block removed.
+    status:
+        active: Active
+        inactive: Inactive
+    units:
+        km: Kilometres
+        mi: Miles
+    price:
+        subtotal: Subtotal
+        tax: Tax
+        total: Total
+        deposit: Deposit
+        deposit-note: (held, refunded on return)
+        empty: No price yet.
+    rentals:
+        resource: Rental
+        filters:
+            vehicle: 'Vehicle: {name}'
+            customer: 'Customer: {name}'
+            one-vehicle: One vehicle
+            one-customer: One customer
+            remove: 'Remove filter: {filter}'
+        quote-resource: Quote
+        quote: Quote
+        new: New rental
+        edit: Edit
+        edit-named: 'Edit rental — {reference}'
+        view: Open
+        actions: Rental actions
+        confirm: Confirm
+        confirm-title: Confirm this rental?
+        confirm-body: 'The {vehicle} is booked for {customer} at the prices shown, and the rental gets its number. The prices are then fixed.'
+        confirmed: 'Rental {number} confirmed.'
+        create-and-confirm: Create and confirm
+        cancel: Cancel rental
+        cancelled: '{reference} cancelled.'
+        no-show: Renter did not come
+        no-show-recorded: '{reference} recorded as a no-show.'
+        delete: Delete quote
+        delete-title: 'Delete {reference}?'
+        delete-body: The quote is removed. Confirmed rentals are cancelled instead, so their history is kept.
+        quote-saved: Quote saved.
+        updated: '{reference} saved.'
+        licence-warning: The renter's driving licence runs out before the vehicle is due back.
+        empty:
+            title: No rentals yet
+            description: Start a rental from here or from the calendar. A rental starts as a quote and books the vehicle once it is confirmed.
+            filtered-title: No rentals match
+            filtered-description: Nothing matches the status, search or filters chosen. Remove a filter to see more.
+        tabs:
+            label: Rental status
+            all: All
+            quote: Quotes
+            reserved: Reserved
+            active: On rent
+            returned: Returned
+            cancelled: Cancelled
+        statuses:
+            quote: Quote
+            reserved: Reserved
+            active: On rent
+            returned: Returned
+            closed: Closed
+            cancelled: Cancelled
+            no_show: No-show
+        fields:
+            reference: Rental
+            status: Status
+            customer: Customer
+            vehicle: Vehicle
+            pickup_at: Pick-up
+            return_due_at: Return due
+            estimated_total: Total
+    form:
+        sections:
+            who: Customer and renter
+            when: Pick-up and return
+            vehicle: Vehicle
+            price: Price
+            details: Places, contract and notes
+        fields:
+            customer: Customer
+            renter: Renter (driver)
+            pickup_at: Pick-up
+            return_due_at: Return due
+            vehicle: Vehicle
+            rate_plan: Rate plan
+            deposit_amount: Deposit
+            pickup_place: Pick-up place
+            return_place: Return place
+            external_contract_ref: Contract reference
+            notes: Notes
+        placeholders:
+            customer: Search contacts or companies
+            renter: Search renters
+            place: Optional — choose a Fleet-Ops place
+            external_contract_ref: e.g. the contract number in your other system
+            notes: Anything the team should know, e.g. child seat, late pick-up
+        help:
+            customer: The person or company that pays. A company needs a renter to drive.
+            renter: Leave empty when the customer drives on their own renter profile.
+            rates-locked: A confirmed rental keeps the rates it was confirmed at.
+            deposit: Taken from the rate plan. Change it to set a different amount for this rental.
+            external_contract_ref: The contract for this rental is issued in another system.
+        durations:
+            1d: 1 day
+            2d: 2 days
+            3d: 3 days
+            1w: 1 week
+            2w: 2 weeks
+            30d: 30 days
+        quick-length: 'Length:'
+        days: '{count, plural, one {# day} other {# days}}'
+        hours: '{count, plural, one {# hour} other {# hours}}'
+        return-before-pickup: The return must be after the pick-up.
+        choose-dates-first: Choose the pick-up and return times to see which vehicles are free.
+        checking-fleet: Checking which vehicles are free…
+        no-fleet: There are no vehicles in the rental fleet yet.
+        fleet-failed: The rental fleet could not be loaded.
+        available-count: '{count} of {total} vehicles free for these times'
+        booked: 'Booked: {conflict}'
+        vehicle-taken: 'The chosen vehicle is booked in this period ({conflict}). Choose another vehicle or other times.'
+        vehicle-paused: The chosen vehicle is paused in the rental fleet. Choose another vehicle.
+        vehicle-status: 'The chosen vehicle is "{status}" in Fleet-Ops. Check it will be free before the pick-up.'
+        fleet-status: '{status} in Fleet-Ops'
+        no-plan: No rate plan
+        vehicle-plan: "Vehicle's plan ({name})"
+        choose-plan: Choose a rate plan
+        price-hint: Choose a vehicle to see the price.
+        price-failed: The price could not be worked out.
+        licence-number: 'Licence {number}'
+    details:
+        created: 'Created {date}'
+        none: Not set
+        no-renter: No renter yet. One is needed before the vehicle is handed over.
+        licence-expires: 'Licence valid until {date}'
+        included-distance: Distance included
+        no-price: This rental has no price yet.
+        quote-note: A quote holds nothing. The vehicle is only booked once the quote is confirmed.
+        cancelled-on: 'Cancelled on {date}'
+        no-show-on: 'Recorded as a no-show on {date}'
+        reason: Reason
+        reason-placeholder: Reason (optional), e.g. customer changed plans
+        keep: Keep rental
+        sections:
+            rental: Rental
+        ending:
+            cancel:
+                title: Cancel this rental?
+                body: The vehicle is freed for these dates. This cannot be undone.
+                action: Cancel rental
+            no-show:
+                title: Record a no-show?
+                body: The renter did not come to pick up the vehicle. The vehicle is freed and the rental closed as a no-show.
+                action: Record no-show
+    renters:
+        resource: Renter
+        new: New renter
+        edit: Edit
+        edit-named: 'Edit renter — {name}'
+        delete: Delete renter
+        delete-title: 'Delete {name}?'
+        delete-body: The renter profile, its identity number and its scans are deleted. The Fleet-Ops contact is kept.
+        actions: Renter actions
+        created: '{name} added. You can now add licence and ID scans.'
+        updated: '{name} saved.'
+        verified: Checked
+        not-verified: Not checked
+        expired: Expired
+        licence-expired: This driving licence has run out. The renter cannot take a vehicle until it is renewed.
+        stored-number: 'Stored: {number}'
+        empty:
+            title: No renters yet
+            description: A renter profile holds a driver's licence and identity details. Add one for each person who drives a rental vehicle.
+        tabs:
+            label: Checked
+            all: All
+            verified: Checked
+            unverified: Not checked
+        sections:
+            person: Person
+            licence: Driving licence
+            identity: Identity
+            documents: Licence and ID scans
+        fields:
+            name: Name
+            email: Email
+            phone: Phone
+            contact: Contact
+            licence_number: Licence number
+            licence_country: Issuing country
+            licence_class: Licence class
+            licence_expires_at: Licence valid until
+            date_of_birth: Date of birth
+            id_document_type: Identity document
+            id_number: Document number
+            verified: Checked
+            notes: Notes
+        placeholders:
+            contact: Search Fleet-Ops contacts
+            licence_number: e.g. S1234567A
+            licence_country: Choose a country
+            licence_class: e.g. B, Class 3
+            id_document_type: Choose a document
+            id_number: e.g. the passport number
+            id_number_stored: A number is stored. Type a new one to replace it.
+            notes: e.g. needs a car with automatic gears
+        help:
+            contact: Renters are Fleet-Ops contacts. Add the person in Fleet-Ops first if they are new.
+            licence_expires_at: Rentals warn when the licence runs out before the return.
+            id_number: Stored encrypted and only ever shown masked.
+            verified: Someone has checked the licence and identity document in person.
+        id-types:
+            passport: Passport
+            national_id: National ID card
+            residence_permit: Residence permit
+            other: Other
+        documents:
+            label: Scan of
+            labels:
+                licence_front: Licence (front)
+                licence_back: Licence (back)
+                id_document: Identity document
+                other: Other
+            upload: Upload scan
+            upload-help: JPG, PNG, WebP, HEIC or PDF, up to 10 MB.
+            uploaded: Scan uploaded.
+            too-big: A scan can be at most 10 MB.
+            view: View
+            delete: Delete scan
+            delete-title: Delete this scan?
+            delete-body: '{name} is deleted for good.'
+            loading: Loading scans…
+            load-failed: The scans could not be loaded.
+            empty: No scans yet.
+            privacy: Scans are stored privately. Each one opens through a link that works for five minutes, and every opening is logged.
+            uploads-off: Your company keeps licence and ID numbers only, without scans. This can be changed in Settings.
+            after-save: Licence and ID scans can be added once the renter is saved.
+    rate-plans:
+        resource: Rate Plan
+        new: New rate plan
+        edit: Edit rate plan
+        edit-named: Edit rate plan — {name}
+        delete: Delete rate plan
+        actions: Rate plan actions
+        created: Rate plan {name} created.
+        updated: Rate plan {name} saved.
+        not-offered: Not offered
+        empty:
+            title: No rate plans yet
+            description: A rate plan holds the prices a vehicle is rented at. Create one, then give it to vehicles in the rental fleet.
+        sections:
+            details: Rate plan
+            rates: Rates
+            terms: Deposit, tax, distance and late returns
+        fields:
+            name: Name
+            description: Description
+            currency: Currency
+            status: Status
+            hourly_rate: Hourly rate
+            daily_rate: Daily rate
+            weekly_rate: Weekly rate
+            monthly_rate: Monthly rate
+            deposit_amount: Deposit
+            tax_rate: Tax rate (%)
+            included_distance_per_day: Included distance per day
+            distance_unit: Distance unit
+            excess_distance_rate: Excess distance rate
+            late_fee_per_hour: Late fee per hour
+            grace_minutes: Grace period (minutes)
+        placeholders:
+            name: e.g. Economy
+            description: e.g. Small cars, for city driving
+            unlimited: Unlimited
+            company-default: Company default
+        help:
+            rates: Switch on each unit this plan charges by. A rental is priced with the cheapest mix of the units offered.
+            no-price: A rate plan needs at least one rate.
+            tax_rate: Added on top of the prices.
+            included_distance_per_day: Leave empty for unlimited distance.
+            excess_distance_rate: Charged per unit of distance over the allowance.
+            grace_minutes: A return this many minutes late is not charged. Leave empty to use the company setting.
+    fleet:
+        resource: Vehicle
+        add: Add vehicle
+        add-title: Add a vehicle to the rental fleet
+        edit: Edit
+        edit-named: Edit rental vehicle — {name}
+        remove: Remove from rental fleet
+        remove-selected: Remove {count} from rental fleet
+        actions: Rental vehicle actions
+        added: '{name} added to the rental fleet.'
+        updated: '{name} saved.'
+        rentable: Rentable
+        paused: Paused
+        vehicle-removed: Vehicle deleted in Fleet-Ops
+        empty:
+            title: No vehicles in the rental fleet
+            description: Add Fleet-Ops vehicles you rent out, with their class and rate plan.
+        sections:
+            vehicle: Rental vehicle
+        fields:
+            vehicle: Vehicle
+            plate_number: Plate
+            class: Class
+            rate_plan: Rate plan
+            active: Rentable
+            notes: Notes
+        placeholders:
+            vehicle: Choose a Fleet-Ops vehicle
+            class: e.g. Economy, SUV, Van
+            rate_plan: No rate plan
+            notes: e.g. Kept at the north depot, spare key in the safe
+        help:
+            vehicle: The vehicle comes from Fleet-Ops. It cannot be changed once added.
+            class: Groups vehicles for quoting and reports.
+            active: Can be booked. Switch off to pause a vehicle without removing it.
+    settings:
+        save: Save changes
+        saved: Rental settings saved.
+        sections:
+            rentals: Rentals
+            timing: Timing
+            handover: Check-out and check-in
+            agreement: Rental agreement
+            money: Deposits and charges
+            reminders: Reminders
+            privacy: Renter data
+        fields:
+            number_prefix: Rental number prefix
+            default_currency: Default currency
+            default_tax_rate: Default tax rate (%)
+            distance_unit: Distance unit
+            grace_minutes: Grace period (minutes)
+            turnaround_buffer_minutes: Turnaround buffer (minutes)
+            checklist_items: Checklist
+            sync_vehicle_status: Update the Fleet-Ops vehicle status at check-out and check-in
+            external_contract_mode: Contracts are issued elsewhere
+            refuel_charge_per_eighth: Refuelling charge per eighth of a tank
+            agreement_terms: Terms and conditions
+            retention_days: Keep licence and ID details for (days)
+            store_document_files: Keep scans of licences and ID documents
+            deposit_refund_days: Refund deposits within (days)
+            charge_presets: Quick-add charges
+            pickup_reminder_hours: Remind staff of a pick-up (hours before)
+            return_reminder_hours: Remind of a return (hours before)
+            email_customers: Email customers
+        placeholders:
+            checklist_item: e.g. Spare tyre
+            agreement_terms: "e.g.\n1. The vehicle is returned with the fuel it had at pick-up.\n2. No smoking in the vehicle.\n3. The renter pays fines incurred during the rental."
+            default_currency: Organisation currency
+            preset_description: e.g. Child seat
+        help:
+            number_prefix: Put before every rental number, e.g. RN-00001.
+            default_currency: Used for new rate plans and rentals. Empty means the organisation currency.
+            grace_minutes: A return this many minutes late is not charged. A rate plan can set its own.
+            turnaround_buffer_minutes: Time kept free before and after every booking, for cleaning and checks.
+            checklist_items: Ticked at check-out and at check-in.
+            sync_vehicle_status: Sets the vehicle to in use at check-out and back to available at check-in.
+            external_contract_mode: Store the reference of a contract issued elsewhere instead of producing an agreement.
+            refuel_charge_per_eighth: Charged at check-in for each eighth of a tank below the level at check-out. 0 charges nothing.
+            agreement_terms: Printed on every agreement the renter signs at check-out. Each rental keeps the terms it was signed with.
+            agreement_terms_off: Not used while contracts are issued elsewhere.
+            retention_days: Counted from when the renter's latest rental closes or is cancelled. Then the scans and the licence and ID details are deleted overnight, unless they have another rental running. 0 deletes them the next night.
+            store_document_files: Switch off to keep licence and ID numbers only, without scans. Scans already stored are kept until deleted.
+            deposit_refund_days: A deposit still held this many days after the return is shown as overdue for refund.
+            charge_presets: Extras the desk adds often, offered with one click under a rental's charges.
+            pickup_reminder_hours: 0 sends no pick-up reminders. At most 72.
+            return_reminder_hours: Staff are told, and the customer is emailed when customer emails are on. 0 sends none.
+            email_customers: Send the customer a booking confirmation when the rental is confirmed, and a reminder before the return. The signed agreement is always emailed.
+            reminder_recipients: Overdue returns and deposits to refund are reported to staff too. Choose who gets each notice in Settings › Notifications.
+        presets:
+            add: Add a quick-add charge
+            remove: Remove
+            empty: No quick-add charges yet.
+            type: Type
+            description: Description
+            price: Price
+            tax_rate: Tax (%)
+            tax_placeholder: Rental's rate
+    charges:
+        title: Charges
+        columns:
+            item: Item
+            tax: Tax
+            amount: Amount
+            actions: Actions
+        types:
+            base: Rental
+            extra: Extra
+            excess_distance: Extra distance
+            late: Late return
+            fuel: Refuelling
+            damage: Damage
+            cleaning: Cleaning
+            fine: Fine
+            toll: Toll
+            discount: Discount
+        fields:
+            type: Type
+            description: Description
+            quantity: Quantity
+            unit_price: Price each
+            discount: Amount off each
+            tax_rate: Tax (%)
+        placeholders:
+            extra: e.g. Child seat
+            damage: e.g. Scratched rear door
+            cleaning: e.g. Interior valet
+            fine: e.g. Parking fine, 12 March
+            toll: e.g. Bridge toll
+            discount: e.g. Repeat customer
+        tax-placeholder: '{rate} (rental rate)'
+        add: Add charge
+        edit: Change charge
+        save: Save charge
+        remove: Remove
+        waive: Waive
+        restore: Charge again
+        waived: Waived
+        invoiced: Invoiced
+        unbilled: Not invoiced yet
+        added: Charge added.
+        saved: Charge changed.
+        removed: Charge removed.
+        waived-done: Charge waived. It no longer counts towards the total.
+        restored: Charge put back on the bill.
+        remove-title: Remove this charge?
+        remove-body: '"{line}" is taken off the rental.'
+        draft-amount: 'Line total {amount}, before tax'
+        draft-needs: Enter a price and a quantity above zero.
+    deposit:
+        title: Deposit
+        none: No deposit is taken for this rental.
+        states:
+            due: Not received
+            held: Held
+            applied: Paid towards the invoice
+            refunded: Refunded
+        methods:
+            cash: Cash
+            card: Card
+            bank_transfer: Bank transfer
+            other: Other
+        receive: Record deposit received
+        record: Record received
+        method: Paid by
+        received-on: Received on
+        received: Received
+        applied: Paid towards the invoice
+        held: Still held
+        refunded: Refunded
+        refund: Refund
+        refund-amount: 'Refund {amount}'
+        refund-due: 'Refund by {date}'
+        refund-overdue: 'Refund overdue since {date}'
+        refund-title: Record the refund?
+        refund-body: 'Record that {amount} went back to {customer}. Do this once the money has been returned: nothing is paid out from here.'
+        the-customer: the customer
+        received-done: Deposit recorded as received.
+        refunded-done: Deposit recorded as refunded.
+        due-help: Record the deposit when the customer pays it. It can then be refunded, or put towards the invoice when the rental closes.
+    billing:
+        title: Invoice
+        none: Nothing invoiced yet. The invoice is raised in Ledger when the rental closes.
+        none-statement: Nothing billed yet. Without Ledger, the rental closes with a statement of charges.
+        balance: '{amount} to pay'
+        settled: Nothing to pay
+        open-invoice: Open in Ledger
+        open-statement: Open statement
+        statement-note: Closed with a statement of charges. Payment is not tracked without Ledger.
+        paid-on: 'Paid in full on {date}.'
+        awaiting: '{amount} still to be paid. The rental is marked paid when Ledger records the payment.'
+        invoice-now: Invoice now
+        invoice-now-help: '{amount} not invoiced yet. Invoice it now to take payment before the rental closes.'
+        invoice-now-title: Invoice the charges so far?
+        invoice-now-body: 'A Ledger invoice for {amount} is raised now. Charges added later go on the invoice raised at close.'
+        invoiced: Invoice raised in Ledger.
+        ledger-unavailable: Ledger could not be opened.
+        invoice-statuses:
+            draft: Draft
+            sent: Sent
+            viewed: Viewed
+            partial: Part paid
+            paid: Paid
+            overdue: Overdue
+            void: Void
+            cancelled: Cancelled
+    closing:
+        action: Close rental
+        title: 'Close {reference}'
+        wrong-status: '{reference} cannot be closed: it is {status}. Only a returned rental can be closed.'
+        charges: Charges
+        charges-help: Check the charges before closing. Add anything still to bill, such as fines or cleaning, or waive what you will not charge.
+        summary: Summary
+        invoice-total: Invoice total
+        statement-total: Statement total
+        from-deposit: Paid from the deposit
+        balance: Balance to pay
+        nothing-to-bill: Nothing is left to bill, so no new invoice is raised.
+        refund-note: '{amount} of the deposit is recorded as refunded.'
+        still-held: '{amount} of the deposit stays held. Refund it from the rental when it is due back.'
+        ledger-help: The invoice is raised in Ledger with these lines, and sent to the customer if Ledger sends new invoices.
+        statement-help: Ledger is not installed, so the rental closes with a PDF statement of charges. Payment is not tracked.
+        choose-deposit: Choose what happens to the deposit.
+        submit: Close and invoice
+        submit-statement: Close and issue statement
+        submit-nothing: Close rental
+        done: '{reference} closed.'
+        done-invoice: '{reference} closed. Invoice {invoice} raised.'
+        deposit:
+            title: 'Deposit held: {amount}'
+            label: What happens to the deposit
+            apply:
+                title: Put it towards the invoice
+                body: '{applied} pays the invoice. {left} is left to refund.'
+            refund:
+                title: Refund it in full
+                body: '{held} goes back to the customer. The invoice is paid separately.'
+            hold:
+                title: Keep holding it
+                body: For fines or tolls still to come. Refund it from the rental later.
+    extend:
+        action: Change return
+        title: Change the return time
+        body: The vehicle's booking moves with it, and the price is worked out again from the rental's rates. A later return is refused if the vehicle is booked then.
+        new-return: New return time
+        save: Save return time
+        done: '{reference} is now due back {date}.'
+    handover:
+        check-out: Check out
+        check-in: Check in
+        title:
+            check-out: 'Check out — {reference}'
+            check-in: 'Check in — {reference}'
+        wrong-status:
+            check-out: '{reference} is {status}. Only a reserved rental can be checked out.'
+            check-in: '{reference} is {status}. Only a rental on rent can be checked in.'
+        done:
+            check-out: '{reference} checked out. The vehicle is on rent.'
+            check-in: '{reference} checked in. The vehicle is back.'
+        kinds:
+            check_out: Check-out
+            check_in: Check-in
+        sections:
+            renter: Renter and licence
+            readings: Odometer, fuel and checklist
+            damage: Damage
+            photos: Photos
+            charges: Charges for the return
+            sign: Signatures
+            sign-optional: Signatures (optional)
+        licence: Driving licence
+        no-expiry: No expiry date recorded
+        licence-warning: The licence runs out before the vehicle is due back. The vehicle cannot be checked out until the renter's licence is updated or the rental is shortened.
+        licence-checked: I have seen the renter's driving licence, and it matches the details above.
+        no-renter: No renter chosen
+        no-renter-body: Choose who will drive before handing over the vehicle, so their licence can be checked.
+        choose-renter: Choose the renter
+        at-check-out: 'At check-out: {odometer} {unit}, fuel {fuel}.'
+        odometer: 'Odometer ({unit})'
+        odometer-placeholder: e.g. 12500
+        odometer-last: 'Last recorded for this vehicle: {reading}.'
+        fuel:
+            label: Fuel level
+            empty: Empty
+            empty-short: E
+            full: Full
+            full-short: F
+        known-damage: Already recorded on this vehicle
+        severity:
+            minor: Minor
+            moderate: Moderate
+            major: Major
+        damage:
+            area: Where
+            area-placeholder: e.g. Rear bumper, left side
+            severity: Severity
+            description: What
+            description-placeholder: e.g. Scratch about 10 cm long
+            cost: Estimated cost
+            charge: Charge
+            chargeable: Charge the renter
+            remove: Remove
+            add-existing: Record existing damage
+            add-new: Record new damage
+            help-out: Record any damage not listed above, so the renter is not charged for it on return.
+            help-in: Record damage found on return. Damage with a cost and "Charge the renter" ticked is added to the bill.
+        photos:
+            add: Add photos
+            add-short: Add
+            photo: Photo
+            remove: 'Remove photo {name}'
+            help: Photos of each side, the dashboard and any damage. JPG, PNG, WebP or HEIC, up to 15 MB each.
+            too-big: '{count, plural, one {# photo is} other {# photos are}} larger than 15 MB and {count, plural, one {was} other {were}} not added.'
+        charges:
+            waiting: Enter the odometer reading and fuel level to see the charges.
+            working: Working out the charges…
+            none: Nothing to add. The return is on time, within the allowance and with the fuel it had.
+            failed: The charges could not be worked out.
+            help: Added to the rental when you complete the check-in. They can be changed before the rental is closed.
+        notes-out: e.g. Child seat fitted, renter asked about toll roads
+        notes-in: e.g. Returned to the north depot, keys in the drop box
+        terms: Terms the renter agrees to
+        sign-help: The renter and a member of staff sign below. A PDF of the agreement is produced and emailed to the customer.
+        sign-external: The renter and a member of staff sign below to confirm the vehicle's condition. The contract itself is issued elsewhere.
+        sign-in-help: Ask the renter to sign if they are present, to confirm the condition on return.
+        signer: Renter's name
+        signer-placeholder: Name of the person signing
+        customer-signature: Renter's signature
+        staff-signature: Staff signature
+        sign-here: Sign here
+        clear: Clear
+        undo: Undo
+        still-needed: Still needed
+        missing:
+            renter: Choose the renter
+            licence-runs-out: "Update the renter's licence, or shorten the rental"
+            odometer: Enter the odometer reading
+            odometer-below: 'The odometer cannot read less than at check-out ({reading}).'
+            fuel: Choose the fuel level
+            damage-area: Say where each damage is
+            licence: Confirm you have seen the driving licence
+            signer: "Enter the renter's name"
+            customer-signature: "The renter's signature"
+            staff-signature: Your signature
+        cancel: Cancel
+        submit-out: Complete check-out
+        submit-in: Complete check-in
+        history:
+            title: Check-out and check-in
+            loading: Loading…
+            failed: The handover records could not be loaded.
+            file-gone: The file could not be found.
+            agreement: Signed rental agreement
+            download: Open
+            by: 'by {name}'
+            odometer: Odometer
+            present: present
+            missing: missing
+            damage-out: Damage at pick-up
+            damage-in: Damage found on return
+            charged: 'charged {amount}'
+            signed-by: 'Signed by {name}'
+            empty: Nothing recorded yet.
+    today:
+        refresh: Refresh
+        failed: "Today's rentals could not be loaded."
+        loading: Loading…
+        pickup: Pick-up
+        due: Due back
+        late-pickup: Not collected yet
+        no-renter: No renter
+        licence: Licence runs out
+        stats:
+            pickups: Pick-ups today
+            returns: Returns due today
+            overdue: Overdue
+            out: On rent
+            returned: Returned, not closed
+        overdue:
+            title: Overdue returns
+        pickups:
+            title: Pick-ups
+            empty: No pick-ups left today.
+        returns:
+            title: Returns due
+            empty: No more returns due today.
+    analytics:
+        period: Period
+        refresh: Refresh figures
+        failed: The figures could not be loaded. Try again.
+        open: 'Open the report behind {figure}'
+        try-again: Try again
+        loading: Loading the report…
+        total: Total
+        export: Export CSV
+        row-count: '{count, plural, =0 {No rows} one {# row} other {# rows}}'
+        no-rows: Nothing to show for this period.
+        nothing: Nothing happened in this period. Choose a longer period, or another report.
+        nothing-filtered: Nothing matches these filters in this period. Clear a filter or choose a longer period.
+        choose-report: Choose a report
+        from: From
+        to: To
+        quick-period: Quick period
+        choose-period: Choose…
+        group-by: Group revenue by
+        class: Vehicle class
+        all-classes: All classes
+        vehicle: Vehicle
+        any-vehicle: Any vehicle
+        customer: Customer
+        any-customer: Any customer
+        clear-filters: Clear filters
+        position-now: This report shows the position now, so it has no period. Overdue returns and deposits still held are listed whenever they started.
+        ledger-note: Invoices come from Ledger; amounts paid are as Ledger records them.
+        errors:
+            dates: Choose a start and an end date.
+            order: The end date must be on or after the start date.
+            length: Choose a period of 400 days or less.
+        periods:
+            7d: Last 7 days
+            30d: Last 30 days
+            90d: Last 90 days
+            this-month: This month
+            last-month: Last month
+            this-year: This year
+        groups:
+            type: Charge type
+            vehicle: Vehicle
+            class: Vehicle class
+            customer: Customer
+        figures:
+            utilisation:
+                title: Utilisation
+                note: '{days} days on rent · {idle} of {vehicles} vehicles not rented'
+            out:
+                title: Vehicles out
+                note: '{vehicles, plural, one {of # rentable vehicle} other {of # rentable vehicles}}'
+            returns:
+                title: Returns due today
+                note: '{overdue, plural, =0 {None overdue} one {# overdue} other {# overdue}}'
+            revenue:
+                title: Revenue
+                note: '{started, plural, =0 {No rentals started} one {# rental started} other {# rentals started}}'
+            length:
+                title: Average rental length
+                value: '{days} days'
+                note: Rentals that started in the period
+            deposits:
+                title: Deposits to refund
+                note: '{held, plural, =0 {No deposits held} one {# deposit held} other {# deposits held}} · {due} due back'
+        reports:
+            utilisation:
+                title: Utilisation
+                description: Days on rent against days available, by vehicle and by class. Blocked days are not counted as available.
+            revenue:
+                title: Revenue
+                description: Charges on rentals closed in the period, before and after tax.
+            hire-register:
+                title: Hire register
+                description: Who had each vehicle and when, with the licence and both odometer readings.
+            damage-and-charges:
+                title: Damage and extra charges
+                description: Damage recorded in the period, and every charge other than the rental itself.
+            overdue-and-deposits:
+                title: Overdue and deposits
+                description: Vehicles not back on time, and deposits still held.
+        tables:
+            by-vehicle: By vehicle
+            by-class: By class
+            by-type: By charge type
+            by-customer: By customer
+            invoices: Ledger invoices
+            register: Hire register
+            damage: Damage recorded
+            charges: Extra charges
+            overdue: Overdue returns
+            deposits: Deposits held
+        columns:
+            vehicle: Vehicle
+            plate: Plate
+            class: Class
+            rentals: Rentals
+            rented_days: Days on rent
+            blocked_days: Days blocked
+            available_days: Days available
+            utilisation: Utilisation
+            vehicles: Vehicles
+            idle: Not rented
+            group: Group
+            lines: Lines
+            net: Before tax
+            tax: Tax
+            gross: Total
+            currency: Currency
+            invoices: Invoices
+            invoiced: Invoiced
+            paid: Paid
+            outstanding: Outstanding
+            number: Rental
+            customer: Customer
+            renter: Renter
+            licence: Licence
+            picked_up_at: Out
+            returned_at: Back
+            odometer_out: Odometer out
+            odometer_in: Odometer in
+            status: Status
+            recorded_at: Recorded
+            area: Where
+            description: Description
+            severity: Severity
+            pre_existing: Already there
+            chargeable: Charged
+            estimated_cost: Estimated cost
+            added_at: Added
+            type: Type
+            amount: Amount
+            waived: Waived
+            phone: Phone
+            due_at: Due back
+            hours_late: Hours late
+            held: Held
+            received_at: Received
+            refund_due_at: Refund due
+            refund_late: Refund late
+        cells:
+            days: '{days} d'
+            hours: '{hours} h'
+            'yes': 'Yes'
+            'no': 'No'
+    custom-reports:
+        title: Custom reports
+        help: Pick a rental table, the columns and any conditions. The report runs when you save it.
+        new: New report
+        edit: Edit report
+        edit-title: 'Edit report — {title}'
+        view: View report
+        delete: Delete report
+        delete-selected: Delete selected reports
+        actions: Report actions
+        invalid: Check the report — a table and at least one column are needed.
+        created: 'Report "{title}" saved.'
+        updated: 'Report "{title}" updated.'
+        columns:
+            title: Title
+            description: Description
+            rows: Rows
+            last-run: Last run
+            created: Created
+        tabs:
+            overview: Overview
+            result: Result
+        empty:
+            title: No custom reports yet
+            description: Build a report on rentals, bookings, charges, damage or handovers, and save it to run again.
+            filtered-title: No reports match your search
+            filtered-description: Change the search or filters to find a report.
+        discard:
+            title: Discard your changes?
+            body: The changes to this report have not been saved.
+            accept: Discard
+            decline: Keep editing
+    vehicle-tab:
+        loading: Loading rentals…
+        failed: The rentals for this vehicle could not be loaded.
+        offered: Offered for rent
+        paused: Not offered at the moment
+        class: 'Class: {class}'
+        rate-plan: 'Rate plan: {plan}'
+        edit: Rental settings
+        new-rental: New rental
+        utilisation: '{days} days on rent in the last 30 days'
+        count: Rentals so far
+        current: On rent now
+        next: Next booking
+        no-current: Not on rent.
+        no-next: No booking ahead.
+        recent: Latest rentals
+        all: All rentals
+        total: Total
+        none: This vehicle has not been rented yet.
+        not-offered:
+            title: Not in the rental fleet
+            text: Add this vehicle to the rental fleet to take bookings for it.
+            add: Add to the rental fleet

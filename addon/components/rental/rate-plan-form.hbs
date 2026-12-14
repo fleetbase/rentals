@@ -1,0 +1,77 @@
+<div class="form-wrapper" data-test-rate-plan-form ...attributes>
+    <ContentPanel @title={{t "rentals.rate-plans.sections.details"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="grid grid-cols-1 gap-2 lg:grid-cols-2 text-xs">
+            <InputGroup @name={{t "rentals.rate-plans.fields.name"}} @wrapperClass="lg:col-span-2">
+                <Input @value={{@resource.name}} @type="text" class="w-full form-input" placeholder={{t "rentals.rate-plans.placeholders.name"}} data-test-field="name" />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.rate-plans.fields.currency"}}>
+                <CurrencySelect @currency={{@resource.currency}} @onCurrencyChange={{this.setCurrency}} @triggerClass="w-full form-select" />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.rate-plans.fields.status"}}>
+                <Select
+                    @options={{this.statuses}}
+                    @optionLabel="label"
+                    @optionValue="value"
+                    @value={{@resource.status}}
+                    @onSelect={{fn (mut @resource.status)}}
+                    class="w-full"
+                    data-test-field="status"
+                />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.rate-plans.fields.description"}} @wrapperClass="lg:col-span-2">
+                <Textarea @value={{@resource.description}} class="w-full form-input" rows="2" placeholder={{t "rentals.rate-plans.placeholders.description"}} data-test-field="description" />
+            </InputGroup>
+        </div>
+    </ContentPanel>
+
+    <ContentPanel @title={{t "rentals.rate-plans.sections.rates"}} @open={{true}} @wrapperClass="bordered-top">
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">{{t "rentals.rate-plans.help.rates"}}</p>
+        <div class="space-y-3 text-xs">
+            {{#each this.units key="key" as |unit|}}
+                <div class="grid grid-cols-3 items-center gap-2" data-test-rate={{unit.key}}>
+                    <Toggle @isToggled={{get this.offered unit.key}} @onToggle={{fn this.toggleUnit unit.key}} @label={{unit.label}} />
+                    <div class="col-span-2">
+                        {{#if (get this.offered unit.key)}}
+                            <MoneyInput class="w-full" @value={{get this.startingAmounts unit.key}} @currency={{@resource.currency}} @onChange={{fn this.setAmount unit.key}} />
+                        {{else}}
+                            <span class="text-gray-400">{{t "rentals.rate-plans.not-offered"}}</span>
+                        {{/if}}
+                    </div>
+                </div>
+            {{/each}}
+            {{#if this.noPrice}}
+                <p class="text-red-500" data-test-no-price>{{t "rentals.rate-plans.help.no-price"}}</p>
+            {{/if}}
+        </div>
+    </ContentPanel>
+
+    <ContentPanel @title={{t "rentals.rate-plans.sections.terms"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="grid grid-cols-1 gap-2 lg:grid-cols-2 text-xs">
+            <InputGroup @name={{t "rentals.rate-plans.fields.deposit_amount"}}>
+                <MoneyInput class="w-full" @value={{this.startingAmounts.deposit_amount}} @currency={{@resource.currency}} @onChange={{fn this.setAmount "deposit_amount"}} />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.rate-plans.fields.tax_rate"}}>
+                <input type="number" min="0" max="100" step="0.01" value={{@resource.tax_rate}} class="w-full form-input" {{on "change" (fn this.setNumber "tax_rate")}} data-test-field="tax_rate" />
+                <p class="rentals-help">{{t "rentals.rate-plans.help.tax_rate"}}</p>
+            </InputGroup>
+            <InputGroup @name={{t "rentals.rate-plans.fields.included_distance_per_day"}}>
+                <input type="number" min="0" step="1" value={{@resource.included_distance_per_day}} class="w-full form-input" placeholder={{t "rentals.rate-plans.placeholders.unlimited"}} {{on "change" (fn this.setNumber "included_distance_per_day")}} data-test-field="included_distance_per_day" />
+                <p class="rentals-help">{{t "rentals.rate-plans.help.included_distance_per_day"}}</p>
+            </InputGroup>
+            <InputGroup @name={{t "rentals.rate-plans.fields.distance_unit"}}>
+                <Select @options={{this.distanceUnits}} @optionLabel="label" @optionValue="value" @value={{@resource.distance_unit}} @onSelect={{fn (mut @resource.distance_unit)}} class="w-full" data-test-field="distance_unit" />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.rate-plans.fields.excess_distance_rate"}}>
+                <MoneyInput class="w-full" @value={{this.startingAmounts.excess_distance_rate}} @currency={{@resource.currency}} @onChange={{fn this.setAmount "excess_distance_rate"}} />
+                <p class="rentals-help">{{t "rentals.rate-plans.help.excess_distance_rate"}}</p>
+            </InputGroup>
+            <InputGroup @name={{t "rentals.rate-plans.fields.late_fee_per_hour"}}>
+                <MoneyInput class="w-full" @value={{this.startingAmounts.late_fee_per_hour}} @currency={{@resource.currency}} @onChange={{fn this.setAmount "late_fee_per_hour"}} />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.rate-plans.fields.grace_minutes"}}>
+                <input type="number" min="0" max="1440" step="1" value={{@resource.grace_minutes}} class="w-full form-input" placeholder={{t "rentals.rate-plans.placeholders.company-default"}} {{on "change" (fn this.setNumber "grace_minutes")}} data-test-field="grace_minutes" />
+                <p class="rentals-help">{{t "rentals.rate-plans.help.grace_minutes"}}</p>
+            </InputGroup>
+        </div>
+    </ContentPanel>
+</div>

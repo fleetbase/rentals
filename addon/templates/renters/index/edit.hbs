@@ -1,0 +1,13 @@
+<Layout::Resource::Panel
+    @resource={{@model}}
+    @controller={{this}}
+    @authSchema="rentals"
+    @modelName={{t "rentals.renters.resource"}}
+    @headerTitle={{t "rentals.renters.edit-named" name=(or @model.name (t "rentals.renters.resource"))}}
+    @saveTask={{this.save}}
+    @onPressCancel={{this.cancel}}
+    @onOverlayReady={{fn (mut this.overlay)}}
+    @width="680px"
+>
+    <Rental::RenterForm @resource={{@model}} @storeDocumentFiles={{this.storeDocumentFiles}} />
+</Layout::Resource::Panel>

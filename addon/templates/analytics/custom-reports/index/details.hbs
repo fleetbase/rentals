@@ -1,0 +1,15 @@
+<Layout::Resource::Panel
+    @registry="rentals:report:details"
+    @resource={{@model}}
+    @controller={{this}}
+    @headerTitle={{@model.title}}
+    @actionButtons={{this.actionButtons}}
+    @onPressCancel={{this.close}}
+    @headerClass="no-bottom-border"
+    @bodyClass="no-scroll"
+    @width="800px"
+>
+    <TabNavigation @tabs={{this.tabs}} @contentClass="scrollable" @tablistClass="pl-2">
+        {{outlet}}
+    </TabNavigation>
+</Layout::Resource::Panel>

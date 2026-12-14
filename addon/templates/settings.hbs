@@ -1,0 +1,164 @@
+<Layout::Section::Header @title={{t "rentals.menu.settings.label"}}>
+    <Button
+        @type="primary"
+        @size="sm"
+        @icon="save"
+        @text={{t "rentals.settings.save"}}
+        @onClick={{perform this.save}}
+        @disabled={{or this.save.isRunning (not this.canUpdate)}}
+        @isLoading={{this.save.isRunning}}
+        data-test-save-settings
+    />
+</Layout::Section::Header>
+
+<Layout::Section::Body class="overflow-y-scroll h-full">
+    <div class="container mx-auto">
+        <div class="max-w-3xl my-10 mx-auto space-y-6 text-xs" data-test-rentals-settings>
+            <ContentPanel @title={{t "rentals.settings.sections.rentals"}} @open={{true}} @wrapperClass="bordered-classic">
+                <InputGroup @name={{t "rentals.settings.fields.number_prefix"}}>
+                    <Input @value={{this.number_prefix}} @type="text" class="w-full form-input" placeholder="RN-" data-test-field="number_prefix" />
+                    <p class="rentals-help">{{t "rentals.settings.help.number_prefix"}}</p>
+                </InputGroup>
+                <InputGroup @name={{t "rentals.settings.fields.default_currency"}}>
+                    <div class="fleetbase-power-select">
+                    <PowerSelect
+                        @options={{this.currencies}}
+                        @selected={{this.defaultCurrencyData}}
+                        @placeholder={{t "rentals.settings.placeholders.default_currency"}}
+                        @searchEnabled={{true}}
+                        @searchField="code"
+                        @allowClear={{true}}
+                        @renderInPlace={{true}}
+                        @onChange={{this.setDefaultCurrency}}
+                        @triggerClass="w-full form-select"
+                        data-test-field="default_currency"
+                        as |currency|
+                    >
+                        <div class="truncate flex items-center">
+                            <span class="w-16"><span>{{currency.emoji}}</span> <strong>{{currency.code}}</strong></span>
+                            <span>{{currency.name}}</span>
+                        </div>
+                    </PowerSelect>
+                    </div>
+                    <p class="rentals-help">{{t "rentals.settings.help.default_currency"}}</p>
+                </InputGroup>
+                <InputGroup @name={{t "rentals.settings.fields.default_tax_rate"}}>
+                    <input type="number" min="0" max="100" step="0.01" value={{this.default_tax_rate}} class="w-full form-input" placeholder="0" {{on "change" (fn this.setNumber "default_tax_rate")}} data-test-field="default_tax_rate" />
+                </InputGroup>
+                <InputGroup @name={{t "rentals.settings.fields.distance_unit"}}>
+                    <Select @options={{this.distanceUnits}} @optionLabel="label" @optionValue="value" @value={{this.distance_unit}} @onSelect={{fn this.setValue "distance_unit"}} class="w-full" data-test-field="distance_unit" />
+                </InputGroup>
+            </ContentPanel>
+
+            <ContentPanel @title={{t "rentals.settings.sections.timing"}} @open={{true}} @wrapperClass="bordered-classic">
+                <InputGroup @name={{t "rentals.settings.fields.grace_minutes"}}>
+                    <input type="number" min="0" max="1440" step="1" value={{this.grace_minutes}} class="w-full form-input" placeholder="30" {{on "change" (fn this.setNumber "grace_minutes")}} data-test-field="grace_minutes" />
+                    <p class="rentals-help">{{t "rentals.settings.help.grace_minutes"}}</p>
+                </InputGroup>
+                <InputGroup @name={{t "rentals.settings.fields.turnaround_buffer_minutes"}}>
+                    <input type="number" min="0" max="10080" step="5" value={{this.turnaround_buffer_minutes}} class="w-full form-input" placeholder="0" {{on "change" (fn this.setNumber "turnaround_buffer_minutes")}} data-test-field="turnaround_buffer_minutes" />
+                    <p class="rentals-help">{{t "rentals.settings.help.turnaround_buffer_minutes"}}</p>
+                </InputGroup>
+            </ContentPanel>
+
+            <ContentPanel @title={{t "rentals.settings.sections.handover"}} @open={{true}} @wrapperClass="bordered-classic">
+                <InputGroup @name={{t "rentals.settings.fields.checklist_items"}}>
+                    <ArrayInput @data={{this.checklist_items}} @onDataChanged={{fn this.setValue "checklist_items"}} @placeholder={{t "rentals.settings.placeholders.checklist_item"}} />
+                    <p class="rentals-help">{{t "rentals.settings.help.checklist_items"}}</p>
+                </InputGroup>
+                <InputGroup>
+                    <Toggle @isToggled={{this.sync_vehicle_status}} @onToggle={{fn this.setValue "sync_vehicle_status"}} @label={{t "rentals.settings.fields.sync_vehicle_status"}} @helpText={{t "rentals.settings.help.sync_vehicle_status"}} />
+                </InputGroup>
+                <InputGroup @name={{t "rentals.settings.fields.refuel_charge_per_eighth"}}>
+                    <MoneyInput class="w-full" @value={{this.startingRefuelCharge}} @currency={{this.moneyCurrency}} @onChange={{this.setRefuelCharge}} data-test-field="refuel_charge_per_eighth" />
+                    <p class="rentals-help">{{t "rentals.settings.help.refuel_charge_per_eighth"}}</p>
+                </InputGroup>
+                <InputGroup>
+                    <Toggle @isToggled={{this.external_contract_mode}} @onToggle={{fn this.setValue "external_contract_mode"}} @label={{t "rentals.settings.fields.external_contract_mode"}} @helpText={{t "rentals.settings.help.external_contract_mode"}} />
+                </InputGroup>
+            </ContentPanel>
+
+            <ContentPanel @title={{t "rentals.settings.sections.reminders"}} @open={{true}} @wrapperClass="bordered-classic">
+                <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                    <InputGroup @name={{t "rentals.settings.fields.pickup_reminder_hours"}}>
+                        <input type="number" min="0" max="72" step="1" value={{this.pickup_reminder_hours}} class="w-full form-input" placeholder="24" {{on "change" (fn this.setNumber "pickup_reminder_hours")}} data-test-field="pickup_reminder_hours" />
+                        <p class="rentals-help">{{t "rentals.settings.help.pickup_reminder_hours"}}</p>
+                    </InputGroup>
+                    <InputGroup @name={{t "rentals.settings.fields.return_reminder_hours"}}>
+                        <input type="number" min="0" max="72" step="1" value={{this.return_reminder_hours}} class="w-full form-input" placeholder="3" {{on "change" (fn this.setNumber "return_reminder_hours")}} data-test-field="return_reminder_hours" />
+                        <p class="rentals-help">{{t "rentals.settings.help.return_reminder_hours"}}</p>
+                    </InputGroup>
+                </div>
+                <InputGroup>
+                    <Toggle @isToggled={{this.email_customers}} @onToggle={{fn this.setValue "email_customers"}} @label={{t "rentals.settings.fields.email_customers"}} @helpText={{t "rentals.settings.help.email_customers"}} />
+                </InputGroup>
+                <p class="rentals-help">{{t "rentals.settings.help.reminder_recipients"}}</p>
+            </ContentPanel>
+
+            <ContentPanel @title={{t "rentals.settings.sections.money"}} @open={{true}} @wrapperClass="bordered-classic">
+                <InputGroup @name={{t "rentals.settings.fields.deposit_refund_days"}}>
+                    <input type="number" min="0" max="365" step="1" value={{this.deposit_refund_days}} class="w-full form-input" placeholder="7" {{on "change" (fn this.setNumber "deposit_refund_days")}} data-test-field="deposit_refund_days" />
+                    <p class="rentals-help">{{t "rentals.settings.help.deposit_refund_days"}}</p>
+                </InputGroup>
+                <InputGroup @name={{t "rentals.settings.fields.charge_presets"}}>
+                    {{#if this.charge_presets.length}}
+                        <div class="rentals-presets" data-test-presets>
+                            <div class="rentals-preset-row rentals-preset-head" aria-hidden="true">
+                                <span>{{t "rentals.settings.presets.type"}}</span>
+                                <span>{{t "rentals.settings.presets.description"}}</span>
+                                <span>{{t "rentals.settings.presets.price"}}</span>
+                                <span>{{t "rentals.settings.presets.tax_rate"}}</span>
+                                <span></span>
+                            </div>
+                            {{#each this.charge_presets key="key" as |row|}}
+                                <div class="rentals-preset-row" data-test-preset>
+                                    <Select @options={{this.chargeTypes}} @optionLabel="label" @optionValue="value" @value={{row.type}} @onSelect={{fn this.setPresetType row}} class="w-full" aria-label={{t "rentals.settings.presets.type"}} data-test-preset-type />
+                                    <input type="text" class="w-full form-input" maxlength="191" value={{row.description}} placeholder={{t "rentals.settings.placeholders.preset_description"}} aria-label={{t "rentals.settings.presets.description"}} data-test-preset-description {{on "input" (fn this.setPresetField row "description")}} />
+                                    <MoneyInput class="w-full" @value={{row.startingPrice}} @currency={{this.moneyCurrency}} @onChange={{fn this.setPresetPrice row}} aria-label={{t "rentals.settings.presets.price"}} data-test-preset-price />
+                                    <input type="number" class="w-full form-input" min="0" max="100" step="any" value={{row.tax_rate}} placeholder={{t "rentals.settings.presets.tax_placeholder"}} aria-label={{t "rentals.settings.presets.tax_rate"}} data-test-preset-tax {{on "input" (fn this.setPresetField row "tax_rate")}} />
+                                    <Button @size="xs" @type="danger" @icon="trash" @helpText={{t "rentals.settings.presets.remove"}} @onClick={{fn this.removePreset row}} aria-label={{t "rentals.settings.presets.remove"}} data-test-preset-remove />
+                                </div>
+                            {{/each}}
+                        </div>
+                    {{else}}
+                        <p class="rentals-muted" data-test-presets-empty>{{t "rentals.settings.presets.empty"}}</p>
+                    {{/if}}
+                    <Button @size="sm" @icon="plus" @text={{t "rentals.settings.presets.add"}} @onClick={{this.addPreset}} class="mt-2" data-test-preset-add />
+                    <p class="rentals-help">{{t "rentals.settings.help.charge_presets"}}</p>
+                </InputGroup>
+            </ContentPanel>
+
+            <ContentPanel @title={{t "rentals.settings.sections.agreement"}} @open={{true}} @wrapperClass="bordered-classic">
+                <InputGroup @name={{t "rentals.settings.fields.agreement_terms"}}>
+                    <textarea
+                        class="w-full form-input rentals-terms-input"
+                        rows="10"
+                        maxlength="20000"
+                        value={{this.agreement_terms}}
+                        placeholder={{t "rentals.settings.placeholders.agreement_terms"}}
+                        disabled={{this.external_contract_mode}}
+                        data-test-field="agreement_terms"
+                        {{on "input" this.setTerms}}
+                    ></textarea>
+                    <p class="rentals-help">{{t (if this.external_contract_mode "rentals.settings.help.agreement_terms_off" "rentals.settings.help.agreement_terms")}}</p>
+                </InputGroup>
+            </ContentPanel>
+
+            <ContentPanel @title={{t "rentals.settings.sections.privacy"}} @open={{true}} @wrapperClass="bordered-classic">
+                <InputGroup @name={{t "rentals.settings.fields.retention_days"}}>
+                    <input type="number" min="0" max="3650" step="1" value={{this.retention_days}} class="w-full form-input" placeholder="365" {{on "change" (fn this.setNumber "retention_days")}} data-test-field="retention_days" />
+                    <p class="rentals-help">{{t "rentals.settings.help.retention_days"}}</p>
+                </InputGroup>
+                <InputGroup>
+                    <Toggle
+                        @isToggled={{this.store_document_files}}
+                        @onToggle={{fn this.setValue "store_document_files"}}
+                        @label={{t "rentals.settings.fields.store_document_files"}}
+                        @helpText={{t "rentals.settings.help.store_document_files"}}
+                        data-test-field="store_document_files"
+                    />
+                </InputGroup>
+            </ContentPanel>
+        </div>
+    </div>
+</Layout::Section::Body>

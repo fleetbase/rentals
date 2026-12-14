@@ -1,0 +1,56 @@
+<div class="text-xs" data-test-renter-documents ...attributes>
+    {{#if this.error}}
+        <div class="rentals-notice rentals-notice-warning" role="alert">{{this.error}}</div>
+    {{/if}}
+
+    {{#if @canUpload}}
+        <div class="rentals-upload">
+            <label class="rentals-upload-label" for="rentals-document-label">{{t "rentals.renters.documents.label"}}</label>
+            <Select
+                id="rentals-document-label"
+                @options={{this.labels}}
+                @optionLabel="label"
+                @optionValue="value"
+                @value={{this.label}}
+                @onSelect={{this.setLabel}}
+                class="w-48"
+                data-test-document-label
+            />
+            <label class="btn btn-default btn-sm rentals-upload-button {{if this.upload.isRunning 'disabled'}}">
+                {{#if this.upload.isRunning}}
+                    <Spinner class="mr-2" />
+                {{else}}
+                    <FaIcon @icon="upload" class="mr-2" />
+                {{/if}}
+                <span>{{t "rentals.renters.documents.upload"}}</span>
+                <input type="file" class="sr-only" accept={{this.accept}} disabled={{this.upload.isRunning}} data-test-document-file {{on "change" this.choose}} />
+            </label>
+            <span class="rentals-muted">{{t "rentals.renters.documents.upload-help"}}</span>
+        </div>
+    {{else if @uploadsOff}}
+        <p class="rentals-muted mb-3" data-test-uploads-off>{{t "rentals.renters.documents.uploads-off"}}</p>
+    {{/if}}
+
+    {{#if this.load.isRunning}}
+        <p class="rentals-muted"><Spinner class="mr-2" />{{t "rentals.renters.documents.loading"}}</p>
+    {{else if this.rows.length}}
+        <ul class="rentals-document-list">
+            {{#each this.rows key="uuid" as |document|}}
+                <li class="rentals-document" data-test-document={{document.uuid}}>
+                    <FaIcon @icon={{document.icon}} class="rentals-document-icon" />
+                    <div class="rentals-document-text">
+                        <div class="font-medium">{{document.labelText}}</div>
+                        <div class="rentals-muted truncate">{{document.name}} · {{document.sizeText}} · {{format-date document.created_at dateStyle="medium"}}</div>
+                    </div>
+                    <Button @size="xs" @icon="eye" @text={{t "rentals.renters.documents.view"}} @isLoading={{this.view.isRunning}} @onClick={{perform this.view document}} data-test-document-view />
+                    {{#if @canDelete}}
+                        <Button @size="xs" @type="danger" @icon="trash" @helpText={{t "rentals.renters.documents.delete"}} @onClick={{fn this.remove document}} data-test-document-delete />
+                    {{/if}}
+                </li>
+            {{/each}}
+        </ul>
+        <p class="rentals-muted mt-2">{{t "rentals.renters.documents.privacy"}}</p>
+    {{else}}
+        <p class="rentals-muted" data-test-documents-empty>{{t "rentals.renters.documents.empty"}}</p>
+    {{/if}}
+</div>

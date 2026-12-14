@@ -1,0 +1,91 @@
+<Layout::Resource::Panel
+    @resource={{this.rental}}
+    @controller={{this}}
+    @authSchema="rentals"
+    @headerTitle={{this.title}}
+    @actionButtons={{this.actionButtons}}
+    @onPressCancel={{this.cancel}}
+    @onOverlayReady={{fn (mut this.overlay)}}
+    @width="760px"
+>
+    <div class="rentals-closing text-xs" data-test-closing>
+        <ContentPanel @title={{t "rentals.closing.charges"}} @open={{true}} @wrapperClass="bordered-top">
+            <p class="rentals-help mt-0 mb-3">{{t "rentals.closing.charges-help"}}</p>
+            <Rental::Charges @rental={{this.rental}} @presets={{this.settings.charge_presets}} />
+        </ContentPanel>
+
+        {{#if this.figures.needsDecision}}
+            <ContentPanel @title={{t "rentals.closing.deposit.title" amount=(format-currency this.figures.held this.rental.currency)}} @open={{true}} @wrapperClass="bordered-top">
+                <div class="rentals-choice-list" role="radiogroup" aria-label={{t "rentals.closing.deposit.label"}} data-test-closing-deposit>
+                    {{#each this.decisions as |choice|}}
+                        <label class="rentals-choice {{if choice.active 'is-active'}}" data-test-closing-choice={{choice.value}}>
+                            <input type="radio" name="rentals-closing-deposit" value={{choice.value}} checked={{choice.active}} {{on "change" (fn this.setDeposit choice.value)}} />
+                            <span>
+                                <span class="rentals-choice-title">{{choice.title}}</span>
+                                <span class="rentals-choice-body">{{choice.body}}</span>
+                            </span>
+                        </label>
+                    {{/each}}
+                </div>
+            </ContentPanel>
+        {{/if}}
+
+        <ContentPanel @title={{t "rentals.closing.summary"}} @open={{true}} @wrapperClass="bordered-top">
+            {{#if this.figures.invoice}}
+                <table class="rentals-price-table" data-test-closing-summary>
+                    <tbody>
+                        <tr>
+                            <td>{{t (if (eq this.ledger false) "rentals.closing.statement-total" "rentals.closing.invoice-total")}}</td>
+                            <td class="rentals-price-amount" data-test-closing-invoice>{{format-currency this.figures.invoice this.rental.currency}}</td>
+                        </tr>
+                        {{#if this.figures.applied}}
+                            <tr>
+                                <td>{{t "rentals.closing.from-deposit"}}</td>
+                                <td class="rentals-price-amount" data-test-closing-applied>−{{format-currency this.figures.applied this.rental.currency}}</td>
+                            </tr>
+                        {{/if}}
+                    </tbody>
+                    <tfoot>
+                        <tr class="rentals-price-total">
+                            <td>{{t "rentals.closing.balance"}}</td>
+                            <td class="rentals-price-amount" data-test-closing-balance>{{format-currency this.figures.balance this.rental.currency}}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            {{else}}
+                <p class="rentals-muted" data-test-closing-nothing>{{t "rentals.closing.nothing-to-bill"}}</p>
+            {{/if}}
+
+            {{#if this.figures.refund}}
+                <p class="rentals-help" data-test-closing-refund>{{t "rentals.closing.refund-note" amount=(format-currency this.figures.refund this.rental.currency)}}</p>
+            {{else if (and this.figures.stillHeld this.deposit)}}
+                <p class="rentals-help" data-test-closing-still-held>{{t "rentals.closing.still-held" amount=(format-currency this.figures.stillHeld this.rental.currency)}}</p>
+            {{/if}}
+
+            {{#if (eq this.ledger false)}}
+                <p class="rentals-help" data-test-closing-statement>{{t "rentals.closing.statement-help"}}</p>
+            {{else if this.figures.invoice}}
+                <p class="rentals-help" data-test-closing-ledger>{{t "rentals.closing.ledger-help"}}</p>
+            {{/if}}
+        </ContentPanel>
+
+        <div class="rentals-handover-footer {{unless this.isReady 'has-missing'}}">
+            {{#unless this.isReady}}
+                <p class="rentals-missing" data-test-closing-missing>{{t "rentals.closing.choose-deposit"}}</p>
+            {{/unless}}
+            <div class="flex items-center justify-end gap-2 shrink-0">
+                <Button @text={{t "common.cancel"}} @onClick={{this.cancel}} @disabled={{this.submit.isRunning}} data-test-closing-cancel />
+                <Button
+                    @type="primary"
+                    @icon="lock"
+                    @text={{this.submitText}}
+                    @disabled={{not this.isReady}}
+                    @isLoading={{this.submit.isRunning}}
+                    @onClick={{perform this.submit}}
+                    @permission="rentals close rental"
+                    data-test-closing-submit
+                />
+            </div>
+        </div>
+    </div>
+</Layout::Resource::Panel>

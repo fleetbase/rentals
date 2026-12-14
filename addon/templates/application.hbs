@@ -1,0 +1,6 @@
+<EmberWormhole @to="sidebar-menu-items">
+    <Layout::Sidebar::Navigator @items={{this.navigationItems}} @searchPlaceholder={{t "rentals.menu.search-placeholder"}} />
+</EmberWormhole>
+<Layout::Section::Container>
+    {{outlet}}
+</Layout::Section::Container>

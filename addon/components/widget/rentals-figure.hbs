@@ -1,0 +1,10 @@
+{{! One rental figure, for the Rentals, Fleet-Ops and console dashboards. }}
+<div class="rentals-widget {{@class}}" data-test-rentals-widget={{@figure}} ...attributes>
+    <div class="rentals-widget-head">
+        <span class="rentals-widget-title">{{this.title}}</span>
+        <span class="rentals-widget-period">{{this.periodLabel}}</span>
+    </div>
+    {{#each (array this.loadKey) key="@identity"}}
+        <Widget::RentalsFigureBody @figure={{@figure}} @title={{this.title}} />
+    {{/each}}
+</div>

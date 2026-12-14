@@ -1,0 +1,7 @@
+<Table::Cell::Base @column={{@column}}>
+    {{#if (is-not-empty @value)}}
+        <span class="tabular-nums">{{format-currency @value @row.currency}}</span>
+    {{else}}
+        <span class="text-gray-400">—</span>
+    {{/if}}
+</Table::Cell::Base>

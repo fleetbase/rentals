@@ -1,0 +1,170 @@
+{{! A rental's charges, with adding, changing, removing and waiving lines while it is open. }}
+<div class="rentals-charges" data-test-charges>
+    {{#if this.lines.length}}
+        <table class="rentals-charges-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{t "rentals.charges.columns.item"}}</th>
+                    <th scope="col" class="rentals-price-amount">{{t "rentals.charges.columns.tax"}}</th>
+                    <th scope="col" class="rentals-price-amount">{{t "rentals.charges.columns.amount"}}</th>
+                    {{#if this.isOpen}}<th scope="col"><span class="sr-only">{{t "rentals.charges.columns.actions"}}</span></th>{{/if}}
+                </tr>
+            </thead>
+            <tbody>
+                {{#each this.rowsList key="line.uuid" as |row|}}
+                    <tr class="{{if row.line.waived 'is-waived'}}" data-test-charge={{row.line.type}} data-test-charge-uuid={{row.line.uuid}}>
+                        <td>
+                            <div class="rentals-charge-title">
+                                <span data-test-charge-description>{{row.line.description}}</span>
+                                {{#if row.line.waived}}<span class="rentals-tag" data-test-charge-waived>{{t "rentals.charges.waived"}}</span>{{/if}}
+                                {{#if row.line.invoiced}}<span class="rentals-tag is-muted" data-test-charge-invoiced>{{t "rentals.charges.invoiced"}}</span>{{/if}}
+                            </div>
+                            <div class="rentals-muted">
+                                {{row.typeLabel}}
+                                {{#if row.showQuantity}}· {{rentals-number row.line.quantity}} × {{format-currency row.line.unit_price this.currency}}{{/if}}
+                            </div>
+                        </td>
+                        <td class="rentals-price-amount rentals-muted">{{format-currency row.line.tax this.currency}}</td>
+                        <td class="rentals-price-amount" data-test-charge-amount>{{format-currency row.line.amount this.currency}}</td>
+                        {{#if this.isOpen}}
+                            <td class="rentals-charge-actions">
+                                {{#if row.canEdit}}
+                                    <Button @size="xs" @icon="pencil" @helpText={{t "rentals.charges.edit"}} @onClick={{fn this.startEdit row.line}} aria-label={{t "rentals.charges.edit"}} data-test-charge-edit />
+                                {{/if}}
+                                {{#if row.canWaive}}
+                                    <Button
+                                        @size="xs"
+                                        @icon={{if row.line.waived "rotate-left" "hand-holding-dollar"}}
+                                        @text={{t (if row.line.waived "rentals.charges.restore" "rentals.charges.waive")}}
+                                        @isLoading={{this.toggleWaive.isRunning}}
+                                        @onClick={{perform this.toggleWaive row.line}}
+                                        data-test-charge-waive
+                                    />
+                                {{/if}}
+                                {{#if row.canRemove}}
+                                    <Button @size="xs" @type="danger" @icon="trash" @helpText={{t "rentals.charges.remove"}} @onClick={{fn this.remove row.line}} aria-label={{t "rentals.charges.remove"}} data-test-charge-remove />
+                                {{/if}}
+                            </td>
+                        {{/if}}
+                    </tr>
+                {{/each}}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td>{{t "rentals.price.subtotal"}}</td>
+                    <td></td>
+                    <td class="rentals-price-amount">{{format-currency @rental.subtotal this.currency}}</td>
+                    {{#if this.isOpen}}<td></td>{{/if}}
+                </tr>
+                <tr>
+                    <td>{{t "rentals.price.tax"}}</td>
+                    <td></td>
+                    <td class="rentals-price-amount">{{format-currency @rental.tax this.currency}}</td>
+                    {{#if this.isOpen}}<td></td>{{/if}}
+                </tr>
+                <tr class="rentals-price-total">
+                    <td>{{t "rentals.price.total"}}</td>
+                    <td></td>
+                    <td class="rentals-price-amount" data-test-charges-total>{{format-currency @rental.charges_total this.currency}}</td>
+                    {{#if this.isOpen}}<td></td>{{/if}}
+                </tr>
+                {{#if (and this.hasInvoiced @rental.unbilled_total)}}
+                    <tr>
+                        <td class="rentals-muted">{{t "rentals.charges.unbilled"}}</td>
+                        <td></td>
+                        <td class="rentals-price-amount rentals-muted" data-test-charges-unbilled>{{format-currency @rental.unbilled_total this.currency}}</td>
+                        {{#if this.isOpen}}<td></td>{{/if}}
+                    </tr>
+                {{/if}}
+            </tfoot>
+        </table>
+    {{else}}
+        <p class="rentals-muted" data-test-charges-empty>{{t "rentals.details.no-price"}}</p>
+    {{/if}}
+
+    {{#if this.draft}}
+        <form class="rentals-charge-form" aria-label={{t (if this.draft.isNew "rentals.charges.add" "rentals.charges.edit")}} data-test-charge-form {{on "submit" this.submit}}>
+            <div class="rentals-subhead">{{t (if this.draft.isNew "rentals.charges.add" "rentals.charges.edit")}}</div>
+            <div class="rentals-charge-fields">
+                <InputGroup @name={{t "rentals.charges.fields.type"}}>
+                    <Select @options={{this.types}} @optionLabel="label" @optionValue="value" @value={{this.draft.type}} @onSelect={{this.setType}} class="w-full" data-test-charge-field="type" />
+                </InputGroup>
+                <InputGroup @name={{t "rentals.charges.fields.description"}} class="rentals-charge-wide">
+                    <input
+                        type="text"
+                        class="w-full form-input"
+                        maxlength="191"
+                        value={{this.draft.description}}
+                        placeholder={{t (concat "rentals.charges.placeholders." this.draft.type)}}
+                        data-test-charge-field="description"
+                        {{on "input" (fn this.setField "description")}}
+                    />
+                </InputGroup>
+                <InputGroup @name={{t "rentals.charges.fields.quantity"}}>
+                    <input
+                        type="number"
+                        class="w-full form-input {{if (includes 'quantity' this.draft.problems) 'is-invalid'}}"
+                        min="0.001"
+                        step="any"
+                        inputmode="decimal"
+                        value={{this.draft.quantity}}
+                        placeholder="1"
+                        data-test-charge-field="quantity"
+                        {{on "input" (fn this.setField "quantity")}}
+                    />
+                </InputGroup>
+                <InputGroup @name={{t (if (eq this.draft.type "discount") "rentals.charges.fields.discount" "rentals.charges.fields.unit_price")}}>
+                    {{#each (array this.draft) key="@identity" as |draft|}}
+                        <MoneyInput class="w-full" @value={{draft.unit_price}} @currency={{this.currency}} @onChange={{this.setPrice}} data-test-charge-field="unit_price" />
+                    {{/each}}
+                </InputGroup>
+                <InputGroup @name={{t "rentals.charges.fields.tax_rate"}}>
+                    <input
+                        type="number"
+                        class="w-full form-input {{if (includes 'tax' this.draft.problems) 'is-invalid'}}"
+                        min="0"
+                        max="100"
+                        step="any"
+                        inputmode="decimal"
+                        value={{this.draft.tax_rate}}
+                        placeholder={{if (is-not-empty this.defaultTaxRate) (t "rentals.charges.tax-placeholder" rate=this.defaultTaxRate) "0"}}
+                        data-test-charge-field="tax_rate"
+                        {{on "input" (fn this.setField "tax_rate")}}
+                    />
+                </InputGroup>
+            </div>
+            <div class="rentals-charge-form-footer">
+                <span class="rentals-muted" data-test-charge-draft-amount>
+                    {{#if this.draft.isValid}}
+                        {{t "rentals.charges.draft-amount" amount=(format-currency this.draft.amount this.currency)}}
+                    {{else}}
+                        {{t "rentals.charges.draft-needs"}}
+                    {{/if}}
+                </span>
+                <div class="flex items-center gap-2">
+                    <Button @text={{t "rentals.common.cancel"}} @onClick={{this.cancel}} @disabled={{this.save.isRunning}} data-test-charge-cancel />
+                    <Button
+                        @buttonType="submit"
+                        @type="primary"
+                        @icon="check"
+                        @text={{t (if this.draft.isNew "rentals.charges.add" "rentals.charges.save")}}
+                        @disabled={{not this.draft.isValid}}
+                        @isLoading={{this.save.isRunning}}
+                        data-test-charge-save
+                    />
+                </div>
+            </div>
+        </form>
+    {{else if this.canAdd}}
+        <div class="rentals-charge-add">
+            <Button @size="sm" @icon="plus" @text={{t "rentals.charges.add"}} @onClick={{fn this.startAdd null}} data-test-charge-add />
+            {{#each this.presets as |preset|}}
+                <button type="button" class="rentals-chip" data-test-charge-preset={{preset.description}} {{on "click" (fn this.startAdd preset)}}>
+                    <FaIcon @icon="plus" @size="xs" />
+                    <span>{{preset.description}}</span>
+                    <span class="rentals-muted">{{format-currency preset.unit_price this.currency}}</span>
+                </button>
+            {{/each}}
+        </div>
+    {{/if}}
+</div>

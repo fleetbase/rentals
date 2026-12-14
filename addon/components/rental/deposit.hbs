@@ -1,0 +1,86 @@
+{{! The deposit: where it stands, and recording it received or refunded. }}
+<div class="rentals-deposit" data-test-deposit={{or this.state "none"}}>
+    {{#if @rental.deposit_amount}}
+        <div class="rentals-deposit-head">
+            <div>
+                <div class="rentals-deposit-amount" data-test-deposit-amount>{{format-currency @rental.deposit_amount @rental.currency}}</div>
+                {{#if this.state}}
+                    <Badge @type={{this.badgeType}} @text={{t (concat "rentals.deposit.states." this.state)}} @disableHumanize={{true}} data-test-deposit-state />
+                {{/if}}
+            </div>
+            <div class="flex items-center gap-2">
+                {{#if this.canReceive}}
+                    {{#unless this.receiving}}
+                        <Button @size="sm" @type="primary" @icon="hand-holding-dollar" @text={{t "rentals.deposit.receive"}} @onClick={{this.startReceiving}} data-test-deposit-receive />
+                    {{/unless}}
+                {{/if}}
+                {{#if this.canRefund}}
+                    <Button @size="sm" @icon="rotate-left" @text={{t "rentals.deposit.refund-amount" amount=(format-currency @rental.deposit_held @rental.currency)}} @onClick={{this.refund}} data-test-deposit-refund />
+                {{/if}}
+            </div>
+        </div>
+
+        <dl class="rentals-facts mt-3">
+            {{#if @rental.deposit_received_at}}
+                <div>
+                    <dt>{{t "rentals.deposit.received"}}</dt>
+                    <dd data-test-deposit-received>
+                        {{format-date @rental.deposit_received_at dateStyle="medium"}}
+                        {{#if this.methodLabel}}<div class="rentals-muted">{{this.methodLabel}}</div>{{/if}}
+                    </dd>
+                </div>
+            {{/if}}
+            {{#if @rental.deposit_applied}}
+                <div>
+                    <dt>{{t "rentals.deposit.applied"}}</dt>
+                    <dd data-test-deposit-applied>{{format-currency @rental.deposit_applied @rental.currency}}</dd>
+                </div>
+            {{/if}}
+            {{#if @rental.deposit_held}}
+                <div>
+                    <dt>{{t "rentals.deposit.held"}}</dt>
+                    <dd data-test-deposit-held>
+                        {{format-currency @rental.deposit_held @rental.currency}}
+                        {{#if @rental.deposit_refund_due_at}}
+                            <div class="{{if this.refundOverdue 'rentals-help-error' 'rentals-muted'}}" data-test-deposit-refund-due>
+                                {{t (if this.refundOverdue "rentals.deposit.refund-overdue" "rentals.deposit.refund-due") date=(format-date @rental.deposit_refund_due_at dateStyle="medium")}}
+                            </div>
+                        {{/if}}
+                    </dd>
+                </div>
+            {{/if}}
+            {{#if @rental.deposit_refunded}}
+                <div>
+                    <dt>{{t "rentals.deposit.refunded"}}</dt>
+                    <dd data-test-deposit-refunded>
+                        {{format-currency @rental.deposit_refunded @rental.currency}}
+                        {{#if @rental.deposit_settled_at}}<div class="rentals-muted">{{format-date @rental.deposit_settled_at dateStyle="medium"}}</div>{{/if}}
+                    </dd>
+                </div>
+            {{/if}}
+        </dl>
+
+        {{#if (eq this.state "due")}}
+            <p class="rentals-help" data-test-deposit-due-help>{{t "rentals.deposit.due-help"}}</p>
+        {{/if}}
+
+        {{#if this.receiving}}
+            <form class="rentals-inline-form" aria-label={{t "rentals.deposit.receive"}} data-test-deposit-form {{on "submit" this.submit}}>
+                <div class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+                    <InputGroup @name={{t "rentals.deposit.method"}}>
+                        <Select @options={{this.methods}} @optionLabel="label" @optionValue="value" @value={{this.method}} @onSelect={{this.setMethod}} class="w-full" data-test-deposit-method />
+                    </InputGroup>
+                    <InputGroup @name={{t "rentals.deposit.received-on"}}>
+                        <input type="date" class="w-full form-input" value={{this.receivedOn}} max={{this.maxDate}} data-test-deposit-date {{on "input" this.setReceivedOn}} />
+                    </InputGroup>
+                </div>
+                <div class="flex items-center justify-end gap-2 mt-2">
+                    <Button @text={{t "rentals.common.cancel"}} @onClick={{this.stopReceiving}} @disabled={{this.receive.isRunning}} data-test-deposit-cancel />
+                    <Button @buttonType="submit" @type="primary" @icon="check" @text={{t "rentals.deposit.record"}} @isLoading={{this.receive.isRunning}} data-test-deposit-save />
+                </div>
+            </form>
+        {{/if}}
+    {{else}}
+        <p class="rentals-muted" data-test-deposit-none>{{t "rentals.deposit.none"}}</p>
+    {{/if}}
+</div>

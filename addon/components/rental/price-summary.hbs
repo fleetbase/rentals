@@ -1,0 +1,46 @@
+<div class="rentals-price {{if @isLoading 'is-loading'}}" data-test-price-summary ...attributes>
+    {{#if @error}}
+        <div class="rentals-notice rentals-notice-warning" role="alert" data-test-price-error>
+            <FaIcon @icon="triangle-exclamation" class="mr-2" />
+            <span>{{@error}}</span>
+        </div>
+    {{else if @lines.length}}
+        <table class="rentals-price-table">
+            <tbody>
+                {{#each @lines as |line|}}
+                    <tr data-test-price-line>
+                        <td>
+                            <div>{{line.description}}</div>
+                            {{#if line.quantity}}
+                                <div class="rentals-muted">{{line.quantity}} × {{format-currency line.unit_price @currency}}</div>
+                            {{/if}}
+                        </td>
+                        <td class="rentals-price-amount">{{format-currency line.amount @currency}}</td>
+                    </tr>
+                {{/each}}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td>{{t "rentals.price.subtotal"}}</td>
+                    <td class="rentals-price-amount">{{format-currency @subtotal @currency}}</td>
+                </tr>
+                <tr>
+                    <td>{{t "rentals.price.tax"}}</td>
+                    <td class="rentals-price-amount">{{format-currency @tax @currency}}</td>
+                </tr>
+                <tr class="rentals-price-total">
+                    <td>{{t "rentals.price.total"}}</td>
+                    <td class="rentals-price-amount" data-test-price-total>{{format-currency @total @currency}}</td>
+                </tr>
+                {{#if (is-not-empty @deposit)}}
+                    <tr class="rentals-price-deposit">
+                        <td>{{t "rentals.price.deposit"}} <span class="rentals-muted">{{t "rentals.price.deposit-note"}}</span></td>
+                        <td class="rentals-price-amount" data-test-price-deposit>{{format-currency @deposit @currency}}</td>
+                    </tr>
+                {{/if}}
+            </tfoot>
+        </table>
+    {{else}}
+        <p class="rentals-muted" data-test-price-empty>{{or @emptyText (t "rentals.price.empty")}}</p>
+    {{/if}}
+</div>

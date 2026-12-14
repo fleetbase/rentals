@@ -1,0 +1,107 @@
+<div class="form-wrapper" data-test-renter-form ...attributes>
+    <ContentPanel @title={{t "rentals.renters.sections.person"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-2 text-xs">
+            <InputGroup @name={{t "rentals.renters.fields.contact"}}>
+                {{#if @resource.isNew}}
+                    <ModelSelect
+                        @modelName="contact"
+                        @selectedModel={{this.selectedContact}}
+                        @placeholder={{t "rentals.renters.placeholders.contact"}}
+                        @triggerClass="form-select form-input"
+                        @infiniteScroll={{false}}
+                        @renderInPlace={{true}}
+                        @onChange={{this.setContact}}
+                        data-test-field="contact"
+                        as |contact|
+                    >
+                        <div class="leading-tight">
+                            <div>{{contact.name}}</div>
+                            {{#if (or contact.email contact.phone)}}
+                                <div class="rentals-muted">{{or contact.email contact.phone}}</div>
+                            {{/if}}
+                        </div>
+                    </ModelSelect>
+                {{else}}
+                    <div class="form-input rentals-readonly" data-test-contact-name>
+                        <span class="font-medium">{{or @resource.name "—"}}</span>
+                        {{#if @resource.email}}<span class="rentals-muted ml-2">{{@resource.email}}</span>{{/if}}
+                        {{#if @resource.phone}}<span class="rentals-muted ml-2">{{@resource.phone}}</span>{{/if}}
+                    </div>
+                {{/if}}
+                {{#let (if @resource.isNew (t "rentals.renters.help.contact")) as |help|}}
+                    {{#if help}}
+                        <p class="rentals-help">{{help}}</p>
+                    {{/if}}
+                {{/let}}
+            </InputGroup>
+        </div>
+    </ContentPanel>
+
+    <ContentPanel @title={{t "rentals.renters.sections.licence"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-2 lg:grid-cols-2 text-xs">
+            <InputGroup @name={{t "rentals.renters.fields.licence_number"}}>
+                <Input @value={{@resource.licence_number}} @type="text" class="w-full form-input" autocomplete="off" placeholder={{t "rentals.renters.placeholders.licence_number"}} data-test-field="licence_number" />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.renters.fields.licence_country"}}>
+                <CountrySelect @value={{@resource.licence_country}} @onChange={{this.setCountry}} @allowClear={{true}} @placeholder={{t "rentals.renters.placeholders.licence_country"}} data-test-field="licence_country" />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.renters.fields.licence_class"}}>
+                <Input @value={{@resource.licence_class}} @type="text" class="w-full form-input" placeholder={{t "rentals.renters.placeholders.licence_class"}} data-test-field="licence_class" />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.renters.fields.licence_expires_at"}}>
+                <input type="date" class="w-full form-input" value={{@resource.licence_expires_at}} data-test-field="licence_expires_at" {{on "change" (fn this.setDate "licence_expires_at")}} />
+                <p class="rentals-help">{{t "rentals.renters.help.licence_expires_at"}}</p>
+            </InputGroup>
+            <InputGroup @name={{t "rentals.renters.fields.date_of_birth"}}>
+                <input type="date" class="w-full form-input" value={{@resource.date_of_birth}} data-test-field="date_of_birth" {{on "change" (fn this.setDate "date_of_birth")}} />
+            </InputGroup>
+        </div>
+        {{#if @resource.licence_expired}}
+            <div class="rentals-notice rentals-notice-warning mt-2" role="alert" data-test-licence-expired>{{t "rentals.renters.licence-expired"}}</div>
+        {{/if}}
+    </ContentPanel>
+
+    <ContentPanel @title={{t "rentals.renters.sections.identity"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-2 lg:grid-cols-2 text-xs">
+            <InputGroup @name={{t "rentals.renters.fields.id_document_type"}}>
+                <Select
+                    @options={{this.idDocumentTypes}}
+                    @optionLabel="label"
+                    @optionValue="value"
+                    @value={{@resource.id_document_type}}
+                    @placeholder={{t "rentals.renters.placeholders.id_document_type"}}
+                    @onSelect={{fn (mut @resource.id_document_type)}}
+                    class="w-full"
+                    data-test-field="id_document_type"
+                />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.renters.fields.id_number"}}>
+                <Input @value={{@resource.id_number}} @type="text" class="w-full form-input" autocomplete="off" placeholder={{this.idNumberPlaceholder}} data-test-field="id_number" />
+                {{#if @resource.id_number_masked}}
+                    <div class="rentals-muted mt-1" data-test-id-masked>{{t "rentals.renters.stored-number" number=@resource.id_number_masked}}</div>
+                {{/if}}
+                <p class="rentals-help">{{t "rentals.renters.help.id_number"}}</p>
+            </InputGroup>
+            <InputGroup @name={{t "rentals.renters.fields.verified"}} @wrapperClass="lg:col-span-2">
+                <Toggle @isToggled={{@resource.verified}} @onToggle={{this.setVerified}} @label={{t "rentals.renters.help.verified"}} data-test-field="verified" />
+            </InputGroup>
+            <InputGroup @name={{t "rentals.renters.fields.notes"}} @wrapperClass="lg:col-span-2">
+                <Textarea @value={{@resource.notes}} class="w-full form-input" rows="3" placeholder={{t "rentals.renters.placeholders.notes"}} data-test-field="notes" />
+            </InputGroup>
+        </div>
+    </ContentPanel>
+
+    {{#if this.canSeeDocuments}}
+        <ContentPanel @title={{t "rentals.renters.sections.documents"}} @open={{true}} @wrapperClass="bordered-top">
+            <Rental::RenterDocuments
+                @profile={{@resource}}
+                @canUpload={{this.canUpload}}
+                @uploadsOff={{eq @storeDocumentFiles false}}
+                @canDelete={{can "rentals update rental-renter-profile"}}
+                @onChange={{this.setDocumentsCount}}
+            />
+        </ContentPanel>
+    {{else if @resource.isNew}}
+        <p class="rentals-muted text-xs px-4 py-3">{{t "rentals.renters.documents.after-save"}}</p>
+    {{/if}}
+</div>

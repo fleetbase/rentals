@@ -1,0 +1,44 @@
+<Layout::Resource::Tabular
+    @resource="rental"
+    @title={{t "rentals.menu.rentals.label"}}
+    @searchQuery={{this.query}}
+    @onSearch={{perform this.rentalActions.controllerSearchTask this}}
+    @data={{@model}}
+    @columns={{this.columns}}
+    @page={{this.page}}
+    @onPageChange={{fn (mut this.page)}}
+    @setupTable={{fn (mut this.table)}}
+    @actionButtons={{this.actionButtons}}
+    @controller={{this}}
+    @selectable={{false}}
+    @canSelectAll={{false}}
+    @emptyStateIcon="file-contract"
+    @emptyStateTitle={{if this.isFiltered (t "rentals.rentals.empty.filtered-title") (t "rentals.rentals.empty.title")}}
+    @emptyStateDescription={{if this.isFiltered (t "rentals.rentals.empty.filtered-description") (t "rentals.rentals.empty.description")}}
+>
+    <:header>
+        <div class="rentals-segmented" role="tablist" aria-label={{t "rentals.rentals.tabs.label"}} data-test-status-tabs>
+            {{#each this.statusTabs as |tab|}}
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={{if tab.active "true" "false"}}
+                    class="rentals-segmented-item {{if tab.active 'is-active'}}"
+                    data-test-status-tab={{tab.id}}
+                    {{on "click" (fn this.showStatus tab)}}
+                >
+                    {{tab.label}}
+                </button>
+            {{/each}}
+        </div>
+        {{#each this.filterChips as |chip|}}
+            <span class="rentals-filter-chip" data-test-filter-chip={{chip.key}}>
+                {{chip.label}}
+                <button type="button" class="rentals-filter-chip-remove" aria-label={{t "rentals.rentals.filters.remove" filter=chip.label}} {{on "click" (fn this.clearFilter chip.key)}}>
+                    <FaIcon @icon="xmark" />
+                </button>
+            </span>
+        {{/each}}
+    </:header>
+</Layout::Resource::Tabular>
+{{outlet}}

@@ -1,0 +1,59 @@
+{
+    "name": "Vehicle Rentals",
+    "version": "0.1.0",
+    "description": "Vehicle rental management for Fleet-Ops: bookings, handovers and invoicing",
+    "repository": "https://github.com/fleetbase/rentals",
+    "license": "AGPL-3.0-or-later",
+    "author": "Fleetbase Pte Ltd <hello@fleetbase.io>",
+    "engine": "package.json",
+    "api": "composer.json",
+    "compat": {
+        "console": ">=0.9.0 <1.0.0",
+        "api": "^2.0",
+        "extensions": {
+            "@fleetbase/fleetops-engine": ">=0.7.4 <0.8.0"
+        }
+    },
+    "listing": {
+        "subtitle": "Rental bookings, an availability calendar, check-out and check-in, and invoicing for your Fleet-Ops vehicles",
+        "description": "docs/listing.md",
+        "promotional_text": "Rent out the vehicles you already manage in Fleet-Ops. Book without double booking, hand over with photos and a signed agreement, and raise the invoice in Ledger when the vehicle comes back.",
+        "category": "fleet-management",
+        "tags": [
+            "rental",
+            "leasing",
+            "bookings",
+            "vehicles",
+            "contracts",
+            "invoicing",
+            "fleet"
+        ],
+        "languages": [
+            "en"
+        ],
+        "icon": "key",
+        "hosting": "both",
+        "copyright": "Fleetbase Pte Ltd",
+        "links": {
+            "website": "https://fleetbase.io",
+            "repo": "https://github.com/fleetbase/rentals",
+            "support": "https://github.com/fleetbase/fleetbase/discussions",
+            "privacy": "https://fleetbase.io/privacy",
+            "terms": "https://fleetbase.io/terms"
+        },
+        "highlights": [
+            "Availability calendar for your Fleet-Ops vehicles, with double bookings refused",
+            "Hourly, daily, weekly and monthly rate plans with a distance allowance and excess rate",
+            "Check-out and check-in with odometer, fuel, checklist, photos, damage and signatures",
+            "Signed rental agreement as a PDF, plus deposits, extras, late and damage charges",
+            "Invoices raised in Ledger, with online payment and a utilisation report"
+        ],
+        "setup_steps": [
+            "Open Rentals, then Settings, and set numbering, tax rate, grace period and checklist",
+            "Create a rate plan with your hourly, daily, weekly or monthly prices",
+            "Open Rental fleet and add the Fleet-Ops vehicles you rent out",
+            "Create a rental from the calendar: pick the customer, the dates and the vehicle",
+            "Check the vehicle out, check it back in, then close the rental to raise the invoice"
+        ]
+    }
+}

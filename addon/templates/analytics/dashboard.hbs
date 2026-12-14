@@ -1,0 +1,29 @@
+<Layout::Section::Body class="overflow-y-scroll h-full" data-test-rentals-dashboard>
+    <Dashboard
+        @defaultDashboardId="rentals"
+        @defaultDashboardName="Rentals Dashboard"
+        @extension="rentals"
+        @leftHeaderWrapperClass="rentals-dashboard-title"
+        @rightHeaderWrapperClass="rentals-dashboard-actions"
+        @createWrapperClass="rentals-dashboard-create-wrapper"
+        @stickyHeader={{true}}
+        class="rentals-dashboard-page"
+    >
+        <div class="rentals-segmented" role="tablist" aria-label={{t "rentals.analytics.period"}} data-test-periods>
+            {{#each this.periods as |period|}}
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={{if period.active "true" "false"}}
+                    class="rentals-segmented-item {{if period.active 'is-active'}}"
+                    data-test-period={{period.id}}
+                    {{on "click" (fn this.setPeriod period)}}
+                >
+                    {{period.label}}
+                </button>
+            {{/each}}
+        </div>
+        <Button @size="xs" @icon="refresh" @helpText={{t "rentals.analytics.refresh"}} @onClick={{this.refresh}} aria-label={{t "rentals.analytics.refresh"}} data-test-refresh />
+    </Dashboard>
+    <Spacer @height="200px" />
+</Layout::Section::Body>

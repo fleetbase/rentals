@@ -1,0 +1,7 @@
+<Table::Cell::Base @column={{@column}}>
+    {{#if (is-not-empty @value)}}
+        {{@value}}
+    {{else}}
+        <span class="text-gray-400" data-test-empty-cell>—</span>
+    {{/if}}
+</Table::Cell::Base>

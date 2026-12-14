@@ -1,0 +1,242 @@
+<div class="form-wrapper rentals-form" data-test-rental-form ...attributes>
+    {{#if @resource.licence_warning}}
+        <div class="rentals-notice rentals-notice-warning mx-4 mt-4" role="alert" data-test-licence-warning>
+            <FaIcon @icon="id-card" class="mr-2" />
+            <span>{{t "rentals.rentals.licence-warning"}}</span>
+        </div>
+    {{/if}}
+
+    <ContentPanel @title={{t "rentals.form.sections.who"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-2 lg:grid-cols-2 text-xs">
+            <InputGroup @name={{t "rentals.form.fields.customer"}}>
+                <ModelSelect
+                    @modelName="customer"
+                    @selectedModel={{this.selectedCustomer}}
+                    @placeholder={{t "rentals.form.placeholders.customer"}}
+                    @triggerClass="form-select form-input"
+                    @infiniteScroll={{false}}
+                    @renderInPlace={{true}}
+                    @allowClear={{true}}
+                    @onChange={{this.setCustomer}}
+                    data-test-field="customer"
+                    as |customer|
+                >
+                    <div class="flex items-center gap-2">
+                        <FaIcon @icon={{if (eq customer.customer_type "vendor") "building" "user"}} class="text-gray-400" />
+                        <span>{{customer.name}}</span>
+                    </div>
+                </ModelSelect>
+                <p class="rentals-help">{{t "rentals.form.help.customer"}}</p>
+            </InputGroup>
+            <InputGroup @name={{t "rentals.form.fields.renter"}}>
+                <ModelSelect
+                    @modelName="rental-renter-profile"
+                    @selectedModel={{this.selectedRenter}}
+                    @placeholder={{t "rentals.form.placeholders.renter"}}
+                    @triggerClass="form-select form-input"
+                    @infiniteScroll={{false}}
+                    @renderInPlace={{true}}
+                    @allowClear={{true}}
+                    @onChange={{this.setRenter}}
+                    data-test-field="renter"
+                    as |renter|
+                >
+                    <div class="leading-tight">
+                        <div>{{renter.name}}</div>
+                        {{#if renter.licence_number}}
+                            <div class="rentals-muted">{{t "rentals.form.licence-number" number=renter.licence_number}}</div>
+                        {{/if}}
+                    </div>
+                </ModelSelect>
+                <p class="rentals-help">{{t "rentals.form.help.renter"}}</p>
+            </InputGroup>
+        </div>
+    </ContentPanel>
+
+    <ContentPanel @title={{t "rentals.form.sections.when"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-2 lg:grid-cols-2 text-xs">
+            <InputGroup @name={{t "rentals.form.fields.pickup_at"}}>
+                {{#each (array this.pickupKey) key="@identity" as |pickupKey|}}
+                    <DateTimeInput class="form-input" @value={{@resource.pickup_at}} @onUpdate={{this.setPickup}} data-test-field="pickup_at" data-test-key={{pickupKey}} />
+                {{/each}}
+            </InputGroup>
+            <InputGroup @name={{t "rentals.form.fields.return_due_at"}}>
+                {{#each (array this.returnKey) key="@identity" as |returnKey|}}
+                    <DateTimeInput class="form-input" @value={{@resource.return_due_at}} @onUpdate={{this.setReturn}} data-test-field="return_due_at" data-test-key={{returnKey}} />
+                {{/each}}
+            </InputGroup>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-1 text-xs">
+            <span class="rentals-muted">{{t "rentals.form.quick-length"}}</span>
+            {{#each this.durations as |duration|}}
+                <button
+                    type="button"
+                    class="rentals-chip {{if duration.active 'is-active'}}"
+                    aria-pressed={{if duration.active "true" "false"}}
+                    disabled={{not @resource.pickup_at}}
+                    data-test-duration={{duration.id}}
+                    {{on "click" (fn this.applyDuration duration)}}
+                >
+                    {{duration.label}}
+                </button>
+            {{/each}}
+            {{#if this.lengthText}}
+                <span class="ml-auto font-medium" data-test-length>{{this.lengthText}}</span>
+            {{else if (and @resource.pickup_at @resource.return_due_at)}}
+                <span class="ml-auto text-red-500" data-test-bad-period>{{t "rentals.form.return-before-pickup"}}</span>
+            {{/if}}
+        </div>
+    </ContentPanel>
+
+    <ContentPanel @title={{t "rentals.form.sections.vehicle"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="text-xs">
+            {{#if (not this.hasPeriod)}}
+                <p class="rentals-muted" data-test-fleet-hint>{{t "rentals.form.choose-dates-first"}}</p>
+            {{else if this.fleetError}}
+                <div class="rentals-notice rentals-notice-warning" role="alert">{{this.fleetError}}</div>
+            {{else if (and this.loadFleet.isRunning (not this.fleet.length))}}
+                <p class="rentals-muted"><Spinner class="mr-2" />{{t "rentals.form.checking-fleet"}}</p>
+            {{else if (not this.fleet.length)}}
+                <p class="rentals-muted" data-test-fleet-empty>{{t "rentals.form.no-fleet"}}</p>
+            {{else}}
+                <div class="flex items-center justify-between mb-2">
+                    <span class="rentals-muted" data-test-available-count>{{t "rentals.form.available-count" count=this.availableCount total=this.fleet.length}}</span>
+                    {{#if this.loadFleet.isRunning}}<Spinner />{{/if}}
+                </div>
+                <ul class="rentals-vehicle-list" role="radiogroup" aria-label={{t "rentals.form.fields.vehicle"}} data-test-vehicle-list>
+                    {{#each this.vehicleRows key="vehicle_uuid" as |row|}}
+                        <li>
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-checked={{if row.selected "true" "false"}}
+                                class="rentals-vehicle-option {{if row.selected 'is-selected'}} {{unless row.available 'is-unavailable'}}"
+                                disabled={{not row.available}}
+                                data-test-vehicle-option={{row.vehicle_uuid}}
+                                {{on "click" (fn this.selectVehicle row)}}
+                            >
+                                <span class="rentals-vehicle-radio" aria-hidden="true"></span>
+                                <span class="rentals-vehicle-text">
+                                    <span class="rentals-vehicle-title">{{row.name}}</span>
+                                    <span class="rentals-muted">
+                                        {{#if row.plate}}{{row.plate}}{{/if}}
+                                        {{#if (and row.plate row.class)}} · {{/if}}
+                                        {{#if row.class}}{{row.class}}{{/if}}
+                                    </span>
+                                </span>
+                                <span class="rentals-vehicle-side">
+                                    {{#if row.available}}
+                                        <span class="rentals-muted">{{or row.planName (t "rentals.form.no-plan")}}</span>
+                                        {{#if row.statusNote}}
+                                            <span class="rentals-vehicle-reason" data-test-vehicle-status>{{row.statusNote}}</span>
+                                        {{/if}}
+                                    {{else}}
+                                        <span class="rentals-vehicle-reason">{{row.reason}}</span>
+                                    {{/if}}
+                                </span>
+                            </button>
+                        </li>
+                    {{/each}}
+                </ul>
+                {{#if this.chosenVehicleWarning}}
+                    <div class="rentals-notice rentals-notice-warning mt-2" role="alert" data-test-vehicle-warning>{{this.chosenVehicleWarning}}</div>
+                {{/if}}
+            {{/if}}
+        </div>
+    </ContentPanel>
+
+    <ContentPanel @title={{t "rentals.form.sections.price"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-2 lg:grid-cols-2 text-xs">
+            <InputGroup @name={{t "rentals.form.fields.rate_plan"}}>
+                {{#if this.ratesLocked}}
+                    <div class="form-input rentals-readonly" data-test-rate-plan-locked>{{or @resource.rate_plan_name "—"}}</div>
+                {{else}}
+                    <div class="fleetbase-power-select">
+                        <PowerSelect
+                            @options={{this.ratePlans}}
+                            @selected={{this.selectedRatePlan}}
+                            @onChange={{this.setRatePlan}}
+                            @placeholder={{this.ratePlanPlaceholder}}
+                            @triggerClass="form-select form-input"
+                            @allowClear={{true}}
+                            @renderInPlace={{true}}
+                            data-test-field="rate_plan"
+                            as |plan|
+                        >
+                            <div>{{plan.name}} <span class="text-gray-400">{{plan.currency}}</span></div>
+                        </PowerSelect>
+                    </div>
+                {{/if}}
+                {{#let (if this.ratesLocked (t "rentals.form.help.rates-locked")) as |help|}}
+                    {{#if help}}
+                        <p class="rentals-help">{{help}}</p>
+                    {{/if}}
+                {{/let}}
+            </InputGroup>
+            <InputGroup @name={{t "rentals.form.fields.deposit_amount"}}>
+                {{#each (array this.depositKey) key="@identity" as |depositKey|}}
+                    <MoneyInput class="w-full" @value={{this.depositStart}} @currency={{this.currency}} @onChange={{this.setDeposit}} data-test-field="deposit_amount" data-test-key={{depositKey}} />
+                {{/each}}
+                <p class="rentals-help">{{t "rentals.form.help.deposit"}}</p>
+            </InputGroup>
+        </div>
+        <div class="mt-3">
+            <Rental::PriceSummary
+                @lines={{this.price.lines}}
+                @subtotal={{this.price.subtotal}}
+                @tax={{this.price.tax}}
+                @total={{this.price.total}}
+                @currency={{this.currency}}
+                @error={{this.priceError}}
+                @isLoading={{this.loadPrice.isRunning}}
+                @emptyText={{t "rentals.form.price-hint"}}
+            />
+        </div>
+    </ContentPanel>
+
+    <ContentPanel @title={{t "rentals.form.sections.details"}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-2 lg:grid-cols-2 text-xs">
+            <InputGroup @name={{t "rentals.form.fields.pickup_place"}}>
+                <ModelSelect
+                    @modelName="place"
+                    @selectedModel={{this.places.pickup_place_uuid}}
+                    @placeholder={{t "rentals.form.placeholders.place"}}
+                    @triggerClass="form-select form-input"
+                    @infiniteScroll={{false}}
+                    @renderInPlace={{true}}
+                    @allowClear={{true}}
+                    @onChange={{fn this.setPlace "pickup_place_uuid"}}
+                    data-test-field="pickup_place"
+                    as |place|
+                >
+                    <div class="truncate">{{or place.name place.address}}</div>
+                </ModelSelect>
+            </InputGroup>
+            <InputGroup @name={{t "rentals.form.fields.return_place"}}>
+                <ModelSelect
+                    @modelName="place"
+                    @selectedModel={{this.places.return_place_uuid}}
+                    @placeholder={{t "rentals.form.placeholders.place"}}
+                    @triggerClass="form-select form-input"
+                    @infiniteScroll={{false}}
+                    @renderInPlace={{true}}
+                    @allowClear={{true}}
+                    @onChange={{fn this.setPlace "return_place_uuid"}}
+                    data-test-field="return_place"
+                    as |place|
+                >
+                    <div class="truncate">{{or place.name place.address}}</div>
+                </ModelSelect>
+            </InputGroup>
+            {{#if @externalContracts}}
+                <InputGroup @name={{t "rentals.form.fields.external_contract_ref"}} @wrapperClass="lg:col-span-2">
+                    <Input @value={{@resource.external_contract_ref}} @type="text" class="w-full form-input" placeholder={{t "rentals.form.placeholders.external_contract_ref"}} data-test-field="external_contract_ref" />
+                    <p class="rentals-help">{{t "rentals.form.help.external_contract_ref"}}</p>
+                </InputGroup>
+            {{/if}}
+            <InputGroup @name={{t "rentals.form.fields.notes"}} @wrapperClass="lg:col-span-2">
+                <Textarea @value={{@resource.notes}} class="w-full form-input" rows="3" placeholder={{t "rentals.form.placeholders.notes"}} data-test-field="notes" />
+            </InputGroup>
+        </div>
+    </ContentPanel>
+</div>

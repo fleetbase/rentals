@@ -1,0 +1,7 @@
+<Table::Cell::Base @column={{@column}}>
+    {{#if @value}}
+        <Badge @status="verified" @text={{t "rentals.renters.verified"}} @disableHumanize={{true}} />
+    {{else}}
+        <Badge @status="unverified" @text={{t "rentals.renters.not-verified"}} @disableHumanize={{true}} />
+    {{/if}}
+</Table::Cell::Base>

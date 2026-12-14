@@ -1,0 +1,188 @@
+{{! A rental, read only: who, what, when and the price, with the reason form for cancelling. }}
+<div class="rentals-details text-xs" data-test-rental-details>
+    <div class="rentals-details-head">
+        <Rental::StatusBadge @status={{@rental.status}} data-test-rental-status />
+        {{#if @rental.number}}
+            <span class="rentals-muted">{{@rental.public_id}}</span>
+        {{/if}}
+        <span class="ml-auto rentals-muted">{{t "rentals.details.created" date=(format-date @rental.created_at dateStyle="medium" timeStyle="short")}}</span>
+    </div>
+
+    {{#if @ending}}
+        <div class="rentals-notice rentals-notice-danger mx-4 mb-4" role="group" aria-labelledby="rentals-ending-title" data-test-ending={{@ending}}>
+            <div class="w-full space-y-2">
+                <div id="rentals-ending-title" class="font-semibold">{{t (concat "rentals.details.ending." @ending ".title")}}</div>
+                <p>{{t (concat "rentals.details.ending." @ending ".body")}}</p>
+                <textarea
+                    class="w-full form-input"
+                    rows="2"
+                    value={{@reason}}
+                    placeholder={{t "rentals.details.reason-placeholder"}}
+                    aria-label={{t "rentals.details.reason"}}
+                    data-test-ending-reason
+                    {{on "input" @onReason}}
+                ></textarea>
+                <div class="flex items-center justify-end gap-2">
+                    <Button @text={{t "rentals.details.keep"}} @onClick={{@onKeep}} @disabled={{@isEnding}} data-test-ending-keep />
+                    <Button @type="danger" @icon="ban" @text={{t (concat "rentals.details.ending." @ending ".action")}} @onClick={{@onEnd}} @isLoading={{@isEnding}} data-test-ending-run />
+                </div>
+            </div>
+        </div>
+    {{/if}}
+
+    {{#if @extending}}
+        <div class="rentals-notice rentals-notice-info mx-4 mb-4" role="group" aria-labelledby="rentals-extending-title" data-test-extending>
+            <div class="w-full space-y-2">
+                <div id="rentals-extending-title" class="font-semibold">{{t "rentals.extend.title"}}</div>
+                <p>{{t "rentals.extend.body"}}</p>
+                <InputGroup @name={{t "rentals.extend.new-return"}}>
+                    <DateTimeInput class="form-input" @value={{@extending}} @onUpdate={{@onExtendingChange}} data-test-extending-input />
+                </InputGroup>
+                <div class="flex items-center justify-end gap-2">
+                    <Button @text={{t "rentals.common.cancel"}} @onClick={{@onStopExtending}} @disabled={{@isExtending}} data-test-extending-cancel />
+                    <Button @type="primary" @icon="check" @text={{t "rentals.extend.save"}} @onClick={{@onExtend}} @isLoading={{@isExtending}} data-test-extending-save />
+                </div>
+            </div>
+        </div>
+    {{/if}}
+
+    {{#if @rental.isCancelled}}
+        <div class="rentals-notice rentals-notice-muted mx-4 mb-4" data-test-cancelled>
+            <FaIcon @icon="ban" class="mr-2" />
+            <div>
+                <div class="font-medium">
+                    {{t (if (eq @rental.status "no_show") "rentals.details.no-show-on" "rentals.details.cancelled-on") date=(format-date @rental.cancelled_at dateStyle="medium" timeStyle="short")}}
+                </div>
+                {{#if @rental.cancel_reason}}
+                    <div class="mt-1">{{@rental.cancel_reason}}</div>
+                {{/if}}
+            </div>
+        </div>
+    {{/if}}
+
+    {{#if (and @rental.licence_warning @rental.isOpen)}}
+        <div class="rentals-notice rentals-notice-warning mx-4 mb-4" role="alert" data-test-licence-warning>
+            <FaIcon @icon="id-card" class="mr-2" />
+            <span>{{t "rentals.rentals.licence-warning"}}</span>
+        </div>
+    {{/if}}
+
+    <ContentPanel @title={{t "rentals.details.sections.rental"}} @open={{true}} @wrapperClass="bordered-top">
+        <dl class="rentals-facts">
+            <div>
+                <dt>{{t "rentals.form.fields.customer"}}</dt>
+                <dd data-test-fact="customer">
+                    {{#if @rental.customer}}
+                        <div class="font-medium">{{@rental.customer.name}}</div>
+                        {{#if @rental.customer.email}}<div class="rentals-muted">{{@rental.customer.email}}</div>{{/if}}
+                        {{#if @rental.customer.phone}}<div class="rentals-muted">{{@rental.customer.phone}}</div>{{/if}}
+                    {{else}}
+                        <span class="rentals-muted">{{t "rentals.details.none"}}</span>
+                    {{/if}}
+                </dd>
+            </div>
+            <div>
+                <dt>{{t "rentals.form.fields.renter"}}</dt>
+                <dd data-test-fact="renter">
+                    {{#if @rental.renter}}
+                        <div class="font-medium">
+                            {{@rental.renter.name}}
+                            {{#if @rental.renter.verified}}
+                                <FaIcon @icon="circle-check" class="text-green-500 ml-1" title={{t "rentals.renters.verified"}} />
+                            {{/if}}
+                        </div>
+                        {{#if @rental.renter.licence_number}}
+                            <div class="rentals-muted">{{t "rentals.form.licence-number" number=@rental.renter.licence_number}}</div>
+                        {{/if}}
+                        {{#if @rental.renter.licence_expires_at}}
+                            <div class="rentals-muted">{{t "rentals.details.licence-expires" date=(format-date @rental.renter.licence_expires_at dateStyle="medium")}}</div>
+                        {{/if}}
+                    {{else}}
+                        <span class="rentals-muted">{{t "rentals.details.no-renter"}}</span>
+                    {{/if}}
+                </dd>
+            </div>
+            <div>
+                <dt>{{t "rentals.form.fields.vehicle"}}</dt>
+                <dd data-test-fact="vehicle">
+                    {{#if @rental.vehicle}}
+                        <div class="font-medium">{{@rental.vehicleName}}</div>
+                        {{#if @rental.plateNumber}}<div class="rentals-muted">{{@rental.plateNumber}}</div>{{/if}}
+                    {{else}}
+                        <span class="rentals-muted">{{t "rentals.details.none"}}</span>
+                    {{/if}}
+                </dd>
+            </div>
+            <div>
+                <dt>{{t "rentals.form.fields.rate_plan"}}</dt>
+                <dd data-test-fact="rate-plan">{{or @rental.rate_plan_name "—"}}</dd>
+            </div>
+            <div>
+                <dt>{{t "rentals.form.fields.pickup_at"}}</dt>
+                <dd data-test-fact="pickup">{{format-date @rental.pickup_at weekday="short" month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"}}</dd>
+            </div>
+            <div>
+                <dt>{{t "rentals.form.fields.return_due_at"}}</dt>
+                <dd data-test-fact="return">
+                    {{format-date @rental.return_due_at weekday="short" month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"}}
+                    {{#if @lengthText}}<div class="rentals-muted">{{@lengthText}}</div>{{/if}}
+                </dd>
+            </div>
+            {{#if @rental.external_contract_ref}}
+                <div>
+                    <dt>{{t "rentals.form.fields.external_contract_ref"}}</dt>
+                    <dd data-test-fact="contract">{{@rental.external_contract_ref}}</dd>
+                </div>
+            {{/if}}
+            {{#if (is-not-empty @rental.included_distance)}}
+                <div>
+                    <dt>{{t "rentals.details.included-distance"}}</dt>
+                    <dd>{{@rental.included_distance}} {{@rental.distance_unit}}</dd>
+                </div>
+            {{/if}}
+        </dl>
+    </ContentPanel>
+
+    {{#if @rental.isQuote}}
+        <ContentPanel @title={{t "rentals.form.sections.price"}} @open={{true}} @wrapperClass="bordered-top">
+            <Rental::PriceSummary
+                @lines={{@rental.charges}}
+                @subtotal={{@rental.subtotal}}
+                @tax={{@rental.tax}}
+                @total={{@rental.estimated_total}}
+                @deposit={{@rental.deposit_amount}}
+                @currency={{@rental.currency}}
+                @emptyText={{t "rentals.details.no-price"}}
+            />
+            <p class="rentals-muted mt-3">{{t "rentals.details.quote-note"}}</p>
+        </ContentPanel>
+    {{else}}
+        <ContentPanel @title={{t "rentals.charges.title"}} @open={{true}} @wrapperClass="bordered-top">
+            <Rental::Charges @rental={{@rental}} @presets={{@presets}} />
+        </ContentPanel>
+
+        {{#if (or @rental.deposit_amount @rental.deposit_status)}}
+            <ContentPanel @title={{t "rentals.deposit.title"}} @open={{true}} @wrapperClass="bordered-top">
+                <Rental::Deposit @rental={{@rental}} />
+            </ContentPanel>
+        {{/if}}
+
+        {{#unless @rental.isCancelled}}
+            <ContentPanel @title={{t "rentals.billing.title"}} @open={{true}} @wrapperClass="bordered-top">
+                <Rental::Billing @rental={{@rental}} />
+            </ContentPanel>
+        {{/unless}}
+    {{/if}}
+
+    {{#if @rental.hasHandovers}}
+        <ContentPanel @title={{t "rentals.handover.history.title"}} @open={{true}} @wrapperClass="bordered-top">
+            <Rental::HandoverHistory @rental={{@rental}} />
+        </ContentPanel>
+    {{/if}}
+
+    {{#if @rental.notes}}
+        <ContentPanel @title={{t "rentals.form.fields.notes"}} @open={{true}} @wrapperClass="bordered-top">
+            <p class="whitespace-pre-line" data-test-notes>{{@rental.notes}}</p>
+        </ContentPanel>
+    {{/if}}
+</div>

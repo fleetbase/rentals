@@ -1,0 +1,32 @@
+{{! Photos taken during a handover, as thumbnails, with a button to add more. }}
+<div class="rentals-photos {{if @compact 'is-compact'}}" data-test-photo-strip>
+    {{#each @photos key="uuid" as |photo|}}
+        <figure class="rentals-photo" data-test-photo={{photo.uuid}}>
+            {{#if @onOpen}}
+                <button type="button" class="rentals-photo-open" title={{photo.name}} data-test-photo-open {{on "click" (fn @onOpen photo)}}>
+                    <img src={{photo.url}} alt={{or photo.name (t "rentals.handover.photos.photo")}} loading="lazy" />
+                </button>
+            {{else}}
+                <a href={{photo.url}} target="_blank" rel="noopener noreferrer" title={{photo.name}}>
+                    <img src={{photo.url}} alt={{or photo.name (t "rentals.handover.photos.photo")}} loading="lazy" />
+                </a>
+            {{/if}}
+            {{#if @onRemove}}
+                <button type="button" class="rentals-photo-remove" aria-label={{t "rentals.handover.photos.remove" name=(or photo.name "")}} data-test-photo-remove {{on "click" (fn @onRemove photo @damage)}}>
+                    <FaIcon @icon="xmark" />
+                </button>
+            {{/if}}
+        </figure>
+    {{/each}}
+    {{#if @onChoose}}
+        <label class="rentals-photo-add {{if @isUploading 'is-busy'}}" data-test-photo-add>
+            {{#if @isUploading}}
+                <Spinner />
+            {{else}}
+                <FaIcon @icon="camera" />
+            {{/if}}
+            <span>{{t (if @compact "rentals.handover.photos.add-short" "rentals.handover.photos.add")}}</span>
+            <input type="file" class="sr-only" accept={{@accept}} multiple disabled={{@isUploading}} {{on "change" @onChoose}} />
+        </label>
+    {{/if}}
+</div>

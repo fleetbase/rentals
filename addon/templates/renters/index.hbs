@@ -1,0 +1,36 @@
+<Layout::Resource::Tabular
+    @resource="rental-renter-profile"
+    @title={{t "rentals.menu.renters.label"}}
+    @searchQuery={{this.query}}
+    @onSearch={{perform this.rentalRenterProfileActions.controllerSearchTask this}}
+    @data={{@model}}
+    @columns={{this.columns}}
+    @page={{this.page}}
+    @onPageChange={{fn (mut this.page)}}
+    @setupTable={{fn (mut this.table)}}
+    @actionButtons={{this.actionButtons}}
+    @controller={{this}}
+    @selectable={{false}}
+    @canSelectAll={{false}}
+    @emptyStateIcon="id-card"
+    @emptyStateTitle={{t "rentals.renters.empty.title"}}
+    @emptyStateDescription={{t "rentals.renters.empty.description"}}
+>
+    <:header>
+        <div class="rentals-segmented" role="tablist" aria-label={{t "rentals.renters.tabs.label"}} data-test-verified-tabs>
+            {{#each this.tabs as |tab|}}
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={{if tab.active "true" "false"}}
+                    class="rentals-segmented-item {{if tab.active 'is-active'}}"
+                    data-test-verified-tab={{tab.id}}
+                    {{on "click" (fn this.showTab tab)}}
+                >
+                    {{tab.label}}
+                </button>
+            {{/each}}
+        </div>
+    </:header>
+</Layout::Resource::Tabular>
+{{outlet}}

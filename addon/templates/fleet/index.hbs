@@ -1,0 +1,18 @@
+<Layout::Resource::Tabular
+    @resource="rental-vehicle"
+    @title={{t "rentals.menu.fleet.label"}}
+    @searchQuery={{this.query}}
+    @onSearch={{perform this.rentalVehicleActions.controllerSearchTask this}}
+    @data={{@model}}
+    @columns={{this.columns}}
+    @page={{this.page}}
+    @onPageChange={{fn (mut this.page)}}
+    @setupTable={{fn (mut this.table)}}
+    @actionButtons={{this.actionButtons}}
+    @bulkActions={{this.bulkActions}}
+    @controller={{this}}
+    @emptyStateIcon="car-side"
+    @emptyStateTitle={{t "rentals.fleet.empty.title"}}
+    @emptyStateDescription={{t "rentals.fleet.empty.description"}}
+/>
+{{outlet}}

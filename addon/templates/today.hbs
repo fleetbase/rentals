@@ -1,0 +1,81 @@
+<Layout::Section::Header @title={{t "rentals.menu.today.label"}}>
+    <span class="rentals-muted mr-3" data-test-today-date>{{this.dayText}}</span>
+    <Button @size="sm" @icon="rotate" @text={{t "rentals.today.refresh"}} @onClick={{perform this.load}} @isLoading={{this.load.isRunning}} data-test-today-refresh />
+    {{#if this.canRent}}
+        <Button @type="primary" @size="sm" @icon="plus" @text={{t "rentals.rentals.new"}} @onClick={{this.newRental}} class="ml-2" data-test-today-new-rental />
+    {{/if}}
+</Layout::Section::Header>
+
+<Layout::Section::Body class="overflow-y-scroll h-full">
+    <div class="rentals-today" data-test-rentals-today>
+        {{#if this.error}}
+            <div class="rentals-notice rentals-notice-warning mb-4" role="alert">{{this.error}}</div>
+        {{/if}}
+
+        <div class="rentals-today-stats">
+            <div class="rentals-stat" data-test-today-stat="pickups">
+                <span class="rentals-stat-value">{{this.pickups.length}}</span>
+                <span class="rentals-stat-label">{{t "rentals.today.stats.pickups"}}</span>
+            </div>
+            <div class="rentals-stat" data-test-today-stat="returns">
+                <span class="rentals-stat-value">{{this.returns.length}}</span>
+                <span class="rentals-stat-label">{{t "rentals.today.stats.returns"}}</span>
+            </div>
+            <div class="rentals-stat {{if this.overdue.length 'is-danger'}}" data-test-today-stat="overdue">
+                <span class="rentals-stat-value">{{this.overdue.length}}</span>
+                <span class="rentals-stat-label">{{t "rentals.today.stats.overdue"}}</span>
+            </div>
+            <button type="button" class="rentals-stat is-link" data-test-today-stat="out" {{on "click" this.showOnRent}}>
+                <span class="rentals-stat-value">{{or this.day.out 0}}</span>
+                <span class="rentals-stat-label">{{t "rentals.today.stats.out"}}</span>
+            </button>
+            <button type="button" class="rentals-stat is-link" data-test-today-stat="returned" {{on "click" this.showReturned}}>
+                <span class="rentals-stat-value">{{or this.day.returned 0}}</span>
+                <span class="rentals-stat-label">{{t "rentals.today.stats.returned"}}</span>
+            </button>
+        </div>
+
+        <div class="rentals-today-lists">
+            {{#if this.overdue.length}}
+                <Rental::TodayList
+                    @title={{t "rentals.today.overdue.title"}}
+                    @rows={{this.overdue}}
+                    @tone="danger"
+                    @timeLabel={{t "rentals.today.due"}}
+                    @actionText={{t "rentals.handover.check-in"}}
+                    @actionIcon="flag-checkered"
+                    @canAct={{this.canCheckIn}}
+                    @onAct={{this.checkIn}}
+                    @onOpen={{this.open}}
+                    data-test-today-list="overdue"
+                />
+            {{/if}}
+            <Rental::TodayList
+                @title={{t "rentals.today.pickups.title"}}
+                @rows={{this.pickups}}
+                @emptyText={{t "rentals.today.pickups.empty"}}
+                @timeLabel={{t "rentals.today.pickup"}}
+                @actionText={{t "rentals.handover.check-out"}}
+                @actionIcon="key"
+                @canAct={{this.canCheckOut}}
+                @onAct={{this.checkOut}}
+                @onOpen={{this.open}}
+                @isLoading={{and this.load.isRunning (not this.day)}}
+                data-test-today-list="pickups"
+            />
+            <Rental::TodayList
+                @title={{t "rentals.today.returns.title"}}
+                @rows={{this.returns}}
+                @emptyText={{t "rentals.today.returns.empty"}}
+                @timeLabel={{t "rentals.today.due"}}
+                @actionText={{t "rentals.handover.check-in"}}
+                @actionIcon="flag-checkered"
+                @canAct={{this.canCheckIn}}
+                @onAct={{this.checkIn}}
+                @onOpen={{this.open}}
+                @isLoading={{and this.load.isRunning (not this.day)}}
+                data-test-today-list="returns"
+            />
+        </div>
+    </div>
+</Layout::Section::Body>

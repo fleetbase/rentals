@@ -1,0 +1,2 @@
+{{! A quote has no colour of its own in the console's badge palette: it borrows "draft". }}
+<Badge @status={{@status}} @type={{if (eq @status "quote") "draft" @status}} @text={{t (concat "rentals.rentals.statuses." @status)}} @disableHumanize={{true}} ...attributes />
