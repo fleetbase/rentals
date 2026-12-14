@@ -515,6 +515,72 @@ test('an invoice that cannot be sent is logged; the close stands', function () {
     $this->raiser->deliver(new RaisedInvoice('ledger', 'missing-invoice'));
 });
 
+test('a refusal from the invoicing side reaches the desk as it was given', function () {
+    app()->instance(InvoiceRaiser::class, new class extends Fleetbase\Rentals\Tests\Support\StandInLedgerRaiser {
+        public function raise(Rental $rental, Collection $charges, int $depositApplied = 0): RaisedInvoice
+        {
+            throw RentalRefused::invoiceFailed('the customer has no billing address.');
+        }
+    });
+    Container::getInstance()->forgetInstance(RentalClosing::class);
+
+    LoggerManager::$records = [];
+    expect(fn () => closing()->close(returnRental($this->rental)))->toThrow(RentalRefused::class, 'the customer has no billing address.')
+        ->and(LoggerManager::$records)->toBe([]);
+});
+
+/** A statement raiser that breaks the rental after the statement is stored, so the close fails late. */
+function lateFailingStatement(bool $unremovable = false): StatementOnly
+{
+    return new class(app(Fleetbase\Rentals\Services\AgreementRenderer::class), app(RentalFiles::class), $unremovable) extends StatementOnly {
+        public ?Fleetbase\Models\File $stored = null;
+
+        public function __construct($renderer, $files, private bool $unremovable)
+        {
+            parent::__construct($renderer, $files);
+        }
+
+        public function raise(Rental $rental, Collection $charges, int $depositApplied = 0): RaisedInvoice
+        {
+            $raised       = parent::raise($rental, $charges, $depositApplied);
+            $this->stored = $raised->record;
+            if ($this->unremovable) {
+                $raised->record->disk = 'no-such-disk';
+            }
+            $rental->setAttribute('no_such_column', 1);
+
+            return $raised;
+        }
+    };
+}
+
+test('a close that fails after the statement is stored removes the statement file', function () {
+    $statement = lateFailingStatement();
+    app()->instance(InvoiceRaiser::class, $statement);
+    Container::getInstance()->forgetInstance(RentalClosing::class);
+    $rental = returnRental($this->rental);
+
+    expect(fn () => closing()->close($rental, 'refund'))->toThrow(Illuminate\Database\QueryException::class);
+    expect($statement->stored)->not->toBeNull()
+        ->and(is_file($this->disk . '/' . $statement->stored->path))->toBeFalse()
+        ->and($rental->fresh()->status)->toBe(Rental::STATUS_RETURNED);
+});
+
+test('a statement file that cannot be removed does not hide why the close failed', function () {
+    $statement = lateFailingStatement(unremovable: true);
+    app()->instance(InvoiceRaiser::class, $statement);
+    Container::getInstance()->forgetInstance(RentalClosing::class);
+
+    expect(fn () => closing()->close(returnRental($this->rental), 'refund'))->toThrow(Illuminate\Database\QueryException::class);
+});
+
+test('changing a reservation keeps a deposit that has come in', function () {
+    $lifecycle = app(RentalLifecycle::class);
+    $received  = app(RentalDeposits::class)->receive($this->rental, 'card');
+
+    expect($lifecycle->update($received, ['notes' => 'Child seat at pick-up'])->deposit_status)->toBe(Rental::DEPOSIT_HELD);
+});
+
 // Closing without Ledger
 
 test('without Ledger a rental closes with a statement of its charges', function () {

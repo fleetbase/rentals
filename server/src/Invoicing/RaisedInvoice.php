@@ -16,9 +16,4 @@ final class RaisedInvoice
         public readonly ?object $record = null,
     ) {
     }
-
-    public function isLedger(): bool
-    {
-        return $this->kind === 'ledger';
-    }
 }

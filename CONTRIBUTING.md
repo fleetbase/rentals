@@ -2,8 +2,8 @@
 
 ## Installation
 
-* `git clone https://github.com/fleetbase/rentals`
-* `cd rentals`
+* `git clone https://github.com/fleetbase/vehicle-rentals`
+* `cd vehicle-rentals`
 * `pnpm install`
 * `composer install`
 

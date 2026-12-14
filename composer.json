@@ -73,7 +73,7 @@
             "@test:coverage:clover",
             "@coverage:summary"
         ],
-        "coverage:check": "php scripts/coverage-summary.php coverage/clover.xml --fail-under=85",
+        "coverage:check": "php scripts/coverage-summary.php coverage/clover.xml --fail-under-lines=85 --require-full=Pricing,Services/BookingService.php,Services/RentalLifecycle.php,Services/RentalCharges.php,Services/RentalDeposits.php,Services/RentalClosing.php,Invoicing",
         "coverage:summary": "php scripts/coverage-summary.php coverage/clover.xml",
         "lint": "php-cs-fixer fix -v",
         "test:lint": "php-cs-fixer fix -v --dry-run",
