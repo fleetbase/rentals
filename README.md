@@ -1,10 +1,18 @@
-# Vehicle Rentals
+<p align="center">
+    <img src="assets/icon.png" width="140" height="140" alt="Vehicle Rentals" />
+</p>
 
-Vehicle rental management for [Fleetbase](https://github.com/fleetbase/fleetbase) Fleet-Ops: bookings, an availability calendar, check-out and check-in, charges and invoicing.
+<h1 align="center">Vehicle Rentals</h1>
+
+<p align="center">
+    Vehicle rental management for <a href="https://github.com/fleetbase/fleetbase">Fleetbase</a> Fleet-Ops: bookings, an availability calendar, check-out and check-in, charges and invoicing.
+</p>
+
+---
 
 This is a Fleetbase extension: a Laravel package (`fleetbase/rentals-api`, in `server/`) and an Ember engine (`@fleetbase/rentals-engine`, in `addon/`).
 
-> **Status:** version 0.1.0, not yet released.
+Install it from the Extensions page of your Fleetbase console. It is listed in the Fleetbase Extensions Registry as Vehicle Rentals.
 
 ## What it does
 
