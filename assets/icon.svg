@@ -3,7 +3,7 @@
   <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55a0f0"/><stop offset="1" stop-color="#2f7de0"/></linearGradient>
   <linearGradient id="bgcut" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="512"><stop offset="0" stop-color="#55a0f0"/><stop offset="1" stop-color="#2f7de0"/></linearGradient>
 </defs>
-<rect width="512" height="512" rx="96" fill="url(#bg)"/>
+<rect width="512" height="512" fill="url(#bg)"/>
 <g transform="translate(256 262) scale(0.8) translate(-256 -256)"><g transform="rotate(-40 256 256)">
   <rect fill="#fff" x="226" y="300" width="60" height="170" rx="12"/>
   <path fill="url(#bgcut)" d="M286 346h-24v24h24zM286 396h-16v22h16zM286 440h-26v18h26z"/>
