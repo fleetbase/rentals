@@ -1,6 +1,6 @@
 {
     "name": "Vehicle Rentals",
-    "version": "0.1.0",
+    "version": "0.1.0-rc.1",
     "description": "Vehicle rental management for Fleet-Ops: bookings, handovers and invoicing",
     "repository": "https://github.com/fleetbase/vehicle-rentals",
     "license": "AGPL-3.0-or-later",

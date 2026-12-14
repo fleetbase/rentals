@@ -1,6 +1,6 @@
 {
     "name": "fleetbase/rentals-api",
-    "version": "0.1.0",
+    "version": "0.1.0-rc.1",
     "description": "Vehicle rental management for Fleet-Ops: bookings, handovers and invoicing",
     "keywords": [
         "fleetbase",
