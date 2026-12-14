@@ -2,7 +2,7 @@
     "name": "Vehicle Rentals",
     "version": "0.1.0",
     "description": "Vehicle rental management for Fleet-Ops: bookings, handovers and invoicing",
-    "repository": "https://github.com/fleetbase/rentals",
+    "repository": "https://github.com/fleetbase/vehicle-rentals",
     "license": "AGPL-3.0-or-later",
     "author": "Fleetbase Pte Ltd <hello@fleetbase.io>",
     "engine": "package.json",
@@ -36,7 +36,7 @@
         "copyright": "Fleetbase Pte Ltd",
         "links": {
             "website": "https://fleetbase.io",
-            "repo": "https://github.com/fleetbase/rentals",
+            "repo": "https://github.com/fleetbase/vehicle-rentals",
             "support": "https://github.com/fleetbase/fleetbase/discussions",
             "privacy": "https://fleetbase.io/privacy",
             "terms": "https://fleetbase.io/terms"
