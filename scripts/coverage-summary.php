@@ -62,15 +62,55 @@ printf("Lines:   %6.2f%% (%d/%d)\n", $lineCoverage, $coveredStatements, $totalSt
 printf("Methods: %6.2f%% (%d/%d)\n", $methodCoverage, $coveredMethods, $totalMethods);
 printf("Classes: %6.2f%% (%d/%d, derived from per-class statement metrics)\n", $classCoverage, $coveredClasses, $totalClasses);
 
-$failUnder = null;
+$failUnder      = null;
+$failUnderLines = null;
+$requireFull    = [];
 
 foreach (array_slice($argv, 2) as $argument) {
     if (str_starts_with($argument, '--fail-under=')) {
         $failUnder = (float) substr($argument, strlen('--fail-under='));
+    } elseif (str_starts_with($argument, '--fail-under-lines=')) {
+        $failUnderLines = (float) substr($argument, strlen('--fail-under-lines='));
+    } elseif (str_starts_with($argument, '--require-full=')) {
+        $requireFull = array_filter(array_map('trim', explode(',', substr($argument, strlen('--require-full=')))));
     }
 }
 
+$failed = false;
+
 if ($failUnder !== null && ($lineCoverage < $failUnder || $methodCoverage < $failUnder || $classCoverage < $failUnder)) {
     fwrite(STDERR, sprintf("Coverage is below the required %.2f%% threshold.\n", $failUnder));
-    exit(1);
+    $failed = true;
 }
+
+if ($failUnderLines !== null && $lineCoverage < $failUnderLines) {
+    fwrite(STDERR, sprintf("Line coverage is below the required %.2f%%.\n", $failUnderLines));
+    $failed = true;
+}
+
+// --require-full: every source file under these paths (relative to server/src) must be fully covered.
+if ($requireFull !== []) {
+    $checked = 0;
+    foreach ($xml->xpath('//file') as $file) {
+        $name = str_replace('\\', '/', (string) $file['name']);
+        $relative = str_contains($name, '/server/src/') ? substr($name, strpos($name, '/server/src/') + strlen('/server/src/')) : $name;
+        $matches = array_filter($requireFull, fn (string $path) => $relative === $path || str_starts_with($relative, rtrim($path, '/') . '/'));
+        if ($matches === []) {
+            continue;
+        }
+        $checked++;
+        $metrics = $file->metrics;
+        $missed  = (int) $metrics['statements'] - (int) $metrics['coveredstatements'];
+        if ($missed > 0) {
+            fwrite(STDERR, sprintf("%s must be fully covered: %d line(s) are not.\n", $relative, $missed));
+            $failed = true;
+        }
+    }
+    printf("Fully covered: %d file(s) checked under %s\n", $checked, implode(', ', $requireFull));
+    if ($checked === 0) {
+        fwrite(STDERR, "--require-full matched no files.\n");
+        $failed = true;
+    }
+}
+
+exit($failed ? 1 : 0);
