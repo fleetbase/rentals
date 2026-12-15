@@ -179,11 +179,22 @@ export default class SettingsController extends Controller {
         this[key] = value;
     }
 
-    @task *save() {
+    /** Saves the form. The canvas settings bar runs it (Save, ⌘S); the classic layout has a Save button. */
+    @task *saveSettings() {
         try {
             const { settings } = yield this.fetch.put('settings', { settings: this.payload }, { namespace: 'rentals/int/v1' });
             this.load(settings);
             this.notifications.success(this.intl.t('rentals.settings.saved'));
+        } catch (error) {
+            this.notifications.serverError(error);
+        }
+    }
+
+    /** Reloads the saved settings: the canvas settings bar's Discard. */
+    @task *getSettings() {
+        try {
+            const { settings } = yield this.fetch.get('settings', {}, { namespace: 'rentals/int/v1' });
+            this.load(settings);
         } catch (error) {
             this.notifications.serverError(error);
         }

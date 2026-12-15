@@ -356,7 +356,7 @@ rentals:
             distance_unit: Distance unit
             excess_distance_rate: Excess distance rate
             late_fee_per_hour: Late fee per hour
-            grace_minutes: Grace period (minutes)
+            grace_minutes: Grace period
         placeholders:
             name: e.g. Economy
             description: e.g. Small cars, for city driving
@@ -418,21 +418,21 @@ rentals:
         fields:
             number_prefix: Rental number prefix
             default_currency: Default currency
-            default_tax_rate: Default tax rate (%)
+            default_tax_rate: Default tax rate
             distance_unit: Distance unit
             grace_minutes: Grace period (minutes)
-            turnaround_buffer_minutes: Turnaround buffer (minutes)
+            turnaround_buffer_minutes: Turnaround buffer
             checklist_items: Checklist
-            sync_vehicle_status: Update the Fleet-Ops vehicle status at check-out and check-in
+            sync_vehicle_status: Update the vehicle status
             external_contract_mode: Contracts are issued elsewhere
-            refuel_charge_per_eighth: Refuelling charge per eighth of a tank
+            refuel_charge_per_eighth: Refuelling charge per eighth
             agreement_terms: Terms and conditions
-            retention_days: Keep licence and ID details for (days)
-            store_document_files: Keep scans of licences and ID documents
-            deposit_refund_days: Refund deposits within (days)
+            retention_days: Keep licence and ID details for
+            store_document_files: Keep document scans
+            deposit_refund_days: Refund deposits within
             charge_presets: Quick-add charges
-            pickup_reminder_hours: Remind staff of a pick-up (hours before)
-            return_reminder_hours: Remind of a return (hours before)
+            pickup_reminder_hours: Pick-up reminder
+            return_reminder_hours: Return reminder
             email_customers: Email customers
         placeholders:
             checklist_item: e.g. Spare tyre
@@ -454,10 +454,14 @@ rentals:
             store_document_files: Switch off to keep licence and ID numbers only, without scans. Scans already stored are kept until deleted.
             deposit_refund_days: A deposit still held this many days after the return is shown as overdue for refund.
             charge_presets: Extras the desk adds often, offered with one click under a rental's charges.
-            pickup_reminder_hours: 0 sends no pick-up reminders. At most 72.
+            pickup_reminder_hours: Staff are told this long before. 0 sends none.
             return_reminder_hours: Staff are told, and the customer is emailed when customer emails are on. 0 sends none.
             email_customers: Send the customer a booking confirmation when the rental is confirmed, and a reminder before the return. The signed agreement is always emailed.
             reminder_recipients: Overdue returns and deposits to refund are reported to staff too. Choose who gets each notice in Settings › Notifications.
+        units:
+            minutes: minutes
+            hours: hours before
+            days: days
         presets:
             add: Add a quick-add charge
             remove: Remove
