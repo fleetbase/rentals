@@ -1,6 +1,9 @@
-<EmberWormhole @to="sidebar-menu-items">
-    <Layout::Sidebar::Navigator @items={{this.navigationItems}} @searchPlaceholder={{t "rentals.menu.search-placeholder"}} />
-</EmberWormhole>
+{{! Canvas shell: Rentals' pages are in the dock flyout (registered in extension.js), not a yielded sidebar. }}
+{{#unless this.isCanvas}}
+    <EmberWormhole @to="sidebar-menu-items">
+        <Layout::Sidebar::Navigator @items={{this.navigationItems}} @searchPlaceholder={{t "rentals.menu.search-placeholder"}} />
+    </EmberWormhole>
+{{/unless}}
 <Layout::Section::Container>
     {{outlet}}
 </Layout::Section::Container>

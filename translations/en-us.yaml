@@ -4,6 +4,9 @@ rentals:
     extension-name: Vehicle Rentals
     menu:
         search-placeholder: Search Rentals...
+        sections:
+            operations: Operations
+            resources: Resources
         today:
             label: Today
             description: Pick-ups due, returns due, overdue returns and vehicles out.

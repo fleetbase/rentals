@@ -52,6 +52,120 @@ export const FIGURE_WIDGETS = [
     },
 ];
 
+/*
+ * The console's extensions generator copies this file verbatim into the host app, where the
+ * engine is not loaded yet: it may only import host-available modules (no relative imports).
+ */
+
+/**
+ * Rentals' pages for the canvas shell's dock flyout and settings rail, grouped as in the
+ * classic sidebar (`utils/navigation`). The flyout reads them from the `engine:rentals`
+ * menu registry; the settings rail lists the page whose route is `settings`.
+ *
+ * Each item: [id under `rentals.menu`, English label, icon, route (relative to console.rentals), permission].
+ */
+export const RENTALS_PAGE_SECTIONS = [
+    {
+        slug: 'operations',
+        title: ['rentals.menu.sections.operations', 'Operations'],
+        icon: 'sun',
+        items: [
+            ['today', 'Today', 'sun', 'today', 'rentals see rental'],
+            ['calendar', 'Calendar', 'calendar-days', 'calendar', 'rentals see rental-booking'],
+            ['rentals', 'Rentals', 'file-contract', 'rentals', 'rentals see rental'],
+        ],
+    },
+    {
+        slug: 'resources',
+        title: ['rentals.menu.sections.resources', 'Resources'],
+        icon: 'car-side',
+        items: [
+            ['fleet', 'Rental fleet', 'car-side', 'fleet', 'rentals see rental-vehicle'],
+            ['rate-plans', 'Rate plans', 'tags', 'rate-plans', 'rentals see rental-rate-plan'],
+            ['renters', 'Renters', 'id-card', 'renters', 'rentals see rental-renter-profile'],
+        ],
+    },
+    {
+        slug: 'analytics',
+        title: ['rentals.menu.analytics.label', 'Analytics'],
+        icon: 'chart-line',
+        items: [
+            ['analytics-dashboard', 'Dashboard', 'chart-simple', 'analytics.dashboard', 'rentals see report'],
+            ['analytics-reports', 'Reports', 'file-lines', 'analytics.reports', 'rentals see report'],
+            ['analytics-custom-reports', 'Custom reports', 'table-columns', 'analytics.custom-reports', 'iam list report'],
+        ],
+    },
+    {
+        slug: 'settings',
+        title: ['rentals.menu.settings.label', 'Settings'],
+        icon: 'gear',
+        items: [['settings', 'Settings', 'gear', 'settings', 'rentals see settings']],
+    },
+];
+
+/** Registry the dock flyout reads Rentals' pages from (`engine:<header item id>`). */
+export const RENTALS_PAGES_REGISTRY = 'engine:rentals';
+
+function translate(t, key, fallback) {
+    if (typeof t !== 'function') {
+        return fallback;
+    }
+
+    try {
+        const text = t(key);
+        return typeof text === 'string' && text && !text.startsWith('Missing translation') && text !== key ? text : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+/**
+ * The page tree as menu panels: `{ title, slug, icon, priority, items, _isMenuPanel }`.
+ *
+ * @param {Function} [t] Translate function, e.g. `(key) => intl.t(key)`
+ * @returns {Array<Object>}
+ */
+export function buildRentalsPagePanels(t) {
+    return RENTALS_PAGE_SECTIONS.map((section, sectionIndex) => ({
+        title: translate(t, ...section.title),
+        slug: `rentals-${section.slug}`,
+        icon: section.icon,
+        open: true,
+        priority: sectionIndex,
+        _isMenuPanel: true,
+        items: section.items.map(([id, label, icon, route, permission], index) => ({
+            id: `rentals:${route}`,
+            title: translate(t, `rentals.menu.${id}.label`, label),
+            icon,
+            route: `console.rentals.${route}`,
+            permission,
+            priority: index,
+            section: section.slug,
+            _isPanelItem: true,
+        })),
+    }));
+}
+
+/**
+ * Register the page tree in the `engine:rentals` menu registry for the dock flyout.
+ *
+ * @param {Object} registryService ember-core's universe registry service
+ * @param {Function} [t] Translate function
+ * @returns {Array<Object>} The panels registered (empty without a registry service)
+ */
+export function registerRentalsPages(registryService, t) {
+    if (!registryService || typeof registryService.register !== 'function') {
+        return [];
+    }
+
+    const panels = buildRentalsPagePanels(t);
+    for (const panel of panels) {
+        registryService.register(RENTALS_PAGES_REGISTRY, 'menu-panel', panel.slug, panel);
+    }
+
+    return panels;
+}
+
 /** Open the rentals list narrowed to one customer or contact. */
 export function openCustomerRentals(ctx) {
     const customer = ctx?.resource;
@@ -98,6 +212,10 @@ export default {
                 },
             ],
         });
+
+        // Rentals' pages, for the canvas shell's dock flyout and settings rail.
+        const intlService = app?.lookup?.('service:intl');
+        registerRentalsPages(universe.getService('universe/registry-service'), (key) => intlService?.t(key));
 
         this.registerWidgets(universe.getService('widget'));
 
