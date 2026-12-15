@@ -15,12 +15,12 @@
                         as |vehicle|
                     >
                         <div class="text-sm">{{or vehicle.display_name vehicle.name}}</div>
-                        {{#if vehicle.plate_number}}<div class="text-xs text-gray-400">{{vehicle.plate_number}}</div>{{/if}}
+                        {{#if vehicle.plate_number}}<div class="text-xs rentals-muted">{{vehicle.plate_number}}</div>{{/if}}
                     </ModelSelect>
                 {{else}}
-                    <div class="form-input bg-gray-50 dark:bg-gray-800" data-test-vehicle-name>
+                    <div class="form-input rentals-readonly" data-test-vehicle-name>
                         {{or @resource.name (t "rentals.fleet.vehicle-removed")}}
-                        {{#if @resource.plateNumber}}<span class="text-gray-400 ml-2">{{@resource.plateNumber}}</span>{{/if}}
+                        {{#if @resource.plateNumber}}<span class="rentals-muted ml-2">{{@resource.plateNumber}}</span>{{/if}}
                     </div>
                 {{/if}}
                 <p class="rentals-help">{{t "rentals.fleet.help.vehicle"}}</p>
@@ -42,7 +42,7 @@
                     data-test-field="rate_plan"
                     as |plan|
                 >
-                    <div class="text-sm">{{plan.name}} <span class="text-gray-400">{{plan.currency}}</span></div>
+                    <div class="text-sm">{{plan.name}} <span class="rentals-muted">{{plan.currency}}</span></div>
                 </PowerSelect>
                 </div>
             </InputGroup>

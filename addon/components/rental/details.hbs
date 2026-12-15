@@ -88,7 +88,7 @@
                         <div class="font-medium">
                             {{@rental.renter.name}}
                             {{#if @rental.renter.verified}}
-                                <FaIcon @icon="circle-check" class="text-green-500 ml-1" title={{t "rentals.renters.verified"}} />
+                                <FaIcon @icon="circle-check" class="rentals-ok ml-1" title={{t "rentals.renters.verified"}} />
                             {{/if}}
                         </div>
                         {{#if @rental.renter.licence_number}}

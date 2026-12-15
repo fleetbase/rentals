@@ -2,7 +2,7 @@
     {{! A quote has no number yet: its id stands in, and the status badge says it is a quote. }}
     <a
         href="javascript:;"
-        class="block truncate text-sky-600 dark:text-sky-400 hover:underline {{if @row.number 'font-medium' 'font-normal'}}"
+        class="block truncate rentals-link {{if @row.number 'font-medium' 'font-normal'}}"
         title={{or @row.number @row.public_id}}
         {{on "click" (fn @column.action @row)}}
         data-test-rental-reference

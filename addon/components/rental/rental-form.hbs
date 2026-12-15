@@ -22,7 +22,7 @@
                     as |customer|
                 >
                     <div class="flex items-center gap-2">
-                        <FaIcon @icon={{if (eq customer.customer_type "vendor") "building" "user"}} class="text-gray-400" />
+                        <FaIcon @icon={{if (eq customer.customer_type "vendor") "building" "user"}} class="rentals-muted" />
                         <span>{{customer.name}}</span>
                     </div>
                 </ModelSelect>
@@ -83,7 +83,7 @@
             {{#if this.lengthText}}
                 <span class="ml-auto font-medium" data-test-length>{{this.lengthText}}</span>
             {{else if (and @resource.pickup_at @resource.return_due_at)}}
-                <span class="ml-auto text-red-500" data-test-bad-period>{{t "rentals.form.return-before-pickup"}}</span>
+                <span class="ml-auto rentals-help-error" data-test-bad-period>{{t "rentals.form.return-before-pickup"}}</span>
             {{/if}}
         </div>
     </ContentPanel>
@@ -163,7 +163,7 @@
                             data-test-field="rate_plan"
                             as |plan|
                         >
-                            <div>{{plan.name}} <span class="text-gray-400">{{plan.currency}}</span></div>
+                            <div>{{plan.name}} <span class="rentals-muted">{{plan.currency}}</span></div>
                         </PowerSelect>
                     </div>
                 {{/if}}

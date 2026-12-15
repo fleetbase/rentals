@@ -1,12 +1,12 @@
 <Table::Cell::Base @column={{@column}}>
     {{#if @row.licence_expires_at}}
-        <span class="whitespace-nowrap {{if @row.licence_expired 'text-red-500 font-medium'}}">
+        <span class="whitespace-nowrap {{if @row.licence_expired 'rentals-help-error font-medium'}}">
             {{format-date @row.licence_expires_at dateStyle="medium"}}
             {{#if @row.licence_expired}}
                 <span class="ml-1">· {{t "rentals.renters.expired"}}</span>
             {{/if}}
         </span>
     {{else}}
-        <span class="text-gray-400">—</span>
+        <span class="rentals-muted">—</span>
     {{/if}}
 </Table::Cell::Base>

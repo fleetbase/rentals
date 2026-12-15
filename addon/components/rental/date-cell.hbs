@@ -2,6 +2,6 @@
     {{#if @value}}
         <span class="whitespace-nowrap" title={{format-date @value dateStyle="full" timeStyle="short"}}>{{format-date @value month="short" day="numeric" hour="numeric" minute="2-digit"}}</span>
     {{else}}
-        <span class="text-gray-400">—</span>
+        <span class="rentals-muted">—</span>
     {{/if}}
 </Table::Cell::Base>
