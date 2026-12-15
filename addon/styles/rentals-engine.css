@@ -518,27 +518,43 @@ body[data-theme='dark'] .rentals-document + .rentals-document {
    Calendar
    ------------------------------------------------------------------ */
 
-.rentals-calendar-actions {
+.rentals-calendar-page {
+    height: 100%;
+    min-height: 0;
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    flex-direction: column;
 }
 
-.rentals-calendar-nav {
-    display: inline-flex;
+/* Without a window bar the title and the controls (rendered in place) make the page head. */
+.rentals-calendar-head {
+    flex: none;
+    display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--fb-border, #e5e7eb);
+}
+
+.rentals-calendar-title {
+    flex: 1;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* In a window the title is the window's and the controls are in its bar. */
+.fb-window-body .rentals-calendar-head {
+    display: none;
 }
 
 .rentals-calendar-period {
-    min-width: 10rem;
-    font-size: 0.875rem;
-    font-weight: 600;
+    min-width: 9rem;
     white-space: nowrap;
 }
 
 .rentals-calendar {
-    height: 100%;
+    flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;

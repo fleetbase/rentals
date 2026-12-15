@@ -2,6 +2,7 @@ import Controller from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
+import { scheduleOnce } from '@ember/runloop';
 import { task } from 'ember-concurrency';
 import returnToList from '../../../utils/return-to-list';
 import { describeLength, rentalLength } from '../../../utils/rental-times';
@@ -14,6 +15,7 @@ import { describeLength, rentalLength } from '../../../utils/rental-times';
  */
 export default class RentalsIndexDetailsController extends Controller {
     @service hostRouter;
+    @service contextBar;
     @service notifications;
     @service intl;
     @service abilities;
@@ -39,6 +41,19 @@ export default class RentalsIndexDetailsController extends Controller {
 
     get title() {
         return this.rental?.number ?? this.intl.t('rentals.rentals.quote');
+    }
+
+    /** The last crumb, and so the window, names the rental rather than "Details". */
+    @action nameCrumb() {
+        scheduleOnce('afterRender', this, this.applyCrumb);
+    }
+
+    applyCrumb() {
+        const crumbs = this.contextBar?.defaultCrumbs ?? [];
+        const last = crumbs[crumbs.length - 1];
+        if (last && this.title) {
+            this.contextBar.setCrumbs([...crumbs.slice(0, -1), { ...last, label: this.title }]);
+        }
     }
 
     get lengthText() {

@@ -7,6 +7,8 @@
     @onPressCancel={{this.close}}
     @onOverlayReady={{fn (mut this.overlay)}}
     @width="640px"
+    {{did-insert this.nameCrumb}}
+    {{did-update this.nameCrumb this.title}}
 >
     <Rental::Details
         @rental={{this.rental}}

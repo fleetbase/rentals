@@ -1,30 +1,56 @@
-<Layout::Section::Header @title={{t "rentals.menu.calendar.label"}} @actionsWrapperClass="rentals-calendar-actions">
-    <div class="rentals-calendar-nav" role="group" aria-label={{t "rentals.calendar.navigate"}}>
-        <Button @size="sm" @icon="chevron-left" @onClick={{this.previous}} aria-label={{t "rentals.calendar.previous"}} data-test-calendar-previous />
-        <Button @size="sm" @text={{t "rentals.calendar.today"}} @onClick={{this.today}} data-test-calendar-today />
-        <Button @size="sm" @icon="chevron-right" @onClick={{this.next}} aria-label={{t "rentals.calendar.next"}} data-test-calendar-next />
-    </div>
-    <span class="rentals-calendar-period" aria-live="polite" data-test-calendar-period>{{this.periodText}}</span>
-    <div class="rentals-segmented" role="tablist" aria-label={{t "rentals.calendar.view-label"}} data-test-calendar-views>
-        {{#each this.viewChoices as |choice|}}
+{{!
+    On the canvas the calendar is a window (R1): its period controls, view and + New rental sit in the window bar
+    (Layout::Window::Controls). Without a window bar they stay in the page head.
+}}
+<div class="rentals-calendar-page" {{window-claim}}>
+    <header class="rentals-calendar-head">
+        <h1 class="rentals-calendar-title">{{t "rentals.menu.calendar.label"}}</h1>
+        <Layout::Window::Controls @label={{t "rentals.calendar.navigate"}} @inPlace={{true}}>
             <button
                 type="button"
-                role="tab"
-                aria-selected={{if choice.active "true" "false"}}
-                class="rentals-segmented-item {{if choice.active 'is-active'}}"
-                data-test-calendar-view={{choice.id}}
-                {{on "click" (fn this.showView choice.id)}}
+                class="fb-window-tool is-icon"
+                aria-label={{t "rentals.calendar.previous"}}
+                title={{t "rentals.calendar.previous"}}
+                data-test-calendar-previous
+                {{on "click" this.previous}}
             >
-                {{choice.label}}
+                <FaIcon @icon="chevron-left" @size="xs" />
             </button>
-        {{/each}}
-    </div>
-    {{#if this.canRent}}
-        <Button @type="primary" @size="sm" @icon="plus" @text={{t "rentals.rentals.new"}} @onClick={{this.newRental}} data-test-calendar-new-rental />
-    {{/if}}
-</Layout::Section::Header>
+            <button type="button" class="fb-window-tool" data-test-calendar-today {{on "click" this.today}}>{{t "rentals.calendar.today"}}</button>
+            <button
+                type="button"
+                class="fb-window-tool is-icon"
+                aria-label={{t "rentals.calendar.next"}}
+                title={{t "rentals.calendar.next"}}
+                data-test-calendar-next
+                {{on "click" this.next}}
+            >
+                <FaIcon @icon="chevron-right" @size="xs" />
+            </button>
+            <span class="fb-window-label rentals-calendar-period" aria-live="polite" data-test-calendar-period>{{this.periodText}}</span>
+            <div class="fb-window-segment" role="radiogroup" aria-label={{t "rentals.calendar.view-label"}} data-test-calendar-views>
+                {{#each this.viewChoices as |choice|}}
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-checked={{if choice.active "true" "false"}}
+                        class="fb-window-segment-option"
+                        data-test-calendar-view={{choice.id}}
+                        {{on "click" (fn this.showView choice.id)}}
+                    >
+                        {{choice.label}}
+                    </button>
+                {{/each}}
+            </div>
+            {{#if this.canRent}}
+                <button type="button" class="fb-window-tool is-primary" data-test-calendar-new-rental {{on "click" this.newRental}}>
+                    <FaIcon @icon="plus" @size="xs" />
+                    {{t "rentals.rentals.new"}}
+                </button>
+            {{/if}}
+        </Layout::Window::Controls>
+    </header>
 
-<Layout::Section::Body class="h-full">
     <div class="rentals-calendar" data-test-rentals-calendar>
         <div class="rentals-calendar-legend" data-test-calendar-legend>
             <span class="rentals-legend-item"><span class="rentals-legend-swatch is-rental"></span>{{t "rentals.calendar.legend.rental"}}</span>
@@ -67,7 +93,7 @@
             </div>
         {{/if}}
     </div>
-</Layout::Section::Body>
+</div>
 
 {{#if this.panelOpen}}
     <Overlay @isOpen={{true}} @position="right" @noBackdrop={{true}} @fullHeight={{true}} @width="400px" data-test-calendar-panel={{if this.draft "new" "existing"}}>
@@ -182,7 +208,14 @@
                             />
                         {{/if}}
                         {{#if (can "rentals delete rental-booking")}}
-                            <Button @type="danger" @icon="trash" @text={{t "rentals.calendar.remove"}} @isLoading={{this.removeBlock.isRunning}} @onClick={{perform this.removeBlock}} data-test-block-remove />
+                            <Button
+                                @type="danger"
+                                @icon="trash"
+                                @text={{t "rentals.calendar.remove"}}
+                                @isLoading={{this.removeBlock.isRunning}}
+                                @onClick={{perform this.removeBlock}}
+                                data-test-block-remove
+                            />
                         {{/if}}
                     </div>
                 {{/if}}
