@@ -911,39 +911,75 @@ body[data-theme='dark'] .rentals-calendar .ec-event.rentals-booking-block {
 }
 
 /* The side panel for a chosen period or a block. */
+/* A sheet's identity row: a tile, the title and a muted line (as Fleet-Ops' schedule sheet). */
+.rentals-sheet-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.rentals-sheet-tile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--fb-info-subtle);
+    color: var(--fb-info);
+    font-size: 17px;
+}
+
+.rentals-sheet-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.rentals-sheet-title {
+    overflow: hidden;
+    color: var(--fb-text);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rentals-sheet-meta {
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .rentals-panel {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 1rem;
-}
-
-.rentals-panel-vehicle {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid #e5e7eb;
+    gap: 12px;
+    padding: 16px 18px;
+    color: var(--fb-text);
+    font-size: 13px;
 }
 
 .rentals-panel-choice {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.875rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 0.5rem;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--fb-border);
 }
 
 .rentals-panel-choice-title {
-    font-size: 0.8125rem;
-    font-weight: 600;
-}
-
-body[data-theme='dark'] .rentals-panel-vehicle,
-body[data-theme='dark'] .rentals-panel-choice {
-    border-color: #374151;
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 14px;
+    font-weight: 700;
 }
 
 /* ------------------------------------------------------------------

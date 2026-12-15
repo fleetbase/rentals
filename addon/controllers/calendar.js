@@ -151,6 +151,11 @@ export default class CalendarController extends Controller {
         return Boolean(this.draft || this.selected);
     }
 
+    /** The panel's sheet title: a new period, or the block that is open. */
+    get panelTitle() {
+        return this.intl.t(this.draft ? 'rentals.calendar.panel.new-title' : 'rentals.calendar.panel.block-title');
+    }
+
     /** The times the panel shows: the chosen period, or the block's (as being changed). */
     get panelRange() {
         return this.draft ?? this.selectedRange;

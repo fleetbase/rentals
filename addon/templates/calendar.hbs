@@ -95,20 +95,29 @@
     </div>
 </div>
 
+{{! A range or a block opens a sheet over the calendar on the canvas (the right-hand Overlay in the classic layout). }}
 {{#if this.panelOpen}}
-    <Overlay @isOpen={{true}} @position="right" @noBackdrop={{true}} @fullHeight={{true}} @width="400px" data-test-calendar-panel={{if this.draft "new" "existing"}}>
-        <Overlay::Header @title={{if this.draft (t "rentals.calendar.panel.new-title") (t "rentals.calendar.panel.block-title")}} @onPressCancel={{this.closePanel}} />
-        <Overlay::Body>
-            <div class="rentals-panel text-xs">
-                <div class="rentals-panel-vehicle" data-test-panel-vehicle>
-                    <FaIcon @icon="car-side" class="rentals-muted" />
-                    <div>
-                        <div class="font-semibold text-sm">{{this.panelVehicleName}}</div>
-                        {{#if this.panelVehicle.vehicle.plate_number}}
-                            <div class="rentals-muted">{{this.panelVehicle.vehicle.plate_number}}</div>
-                        {{/if}}
-                    </div>
+    <Layout::OverlaySheet
+        @title={{this.panelTitle}}
+        @width="400px"
+        @classicWidth="400px"
+        @onClose={{this.closePanel}}
+        @bodyClass="rentals-panel-body"
+        data-test-calendar-panel={{if this.draft "new" "existing"}}
+    >
+        <:header>
+            <div class="rentals-sheet-head">
+                <span class="rentals-sheet-tile" aria-hidden="true"><FaIcon @icon={{if this.draft "calendar-plus" "ban"}} /></span>
+                <div class="rentals-sheet-identity">
+                    <strong class="rentals-sheet-title">{{this.panelTitle}}</strong>
+                    <span class="rentals-sheet-meta" data-test-panel-vehicle>
+                        {{this.panelVehicleName}}{{#if this.panelVehicle.vehicle.plate_number}} · {{this.panelVehicle.vehicle.plate_number}}{{/if}}
+                    </span>
                 </div>
+            </div>
+        </:header>
+        <:body>
+            <div class="rentals-panel">
 
                 {{#each (array this.panelKey) key="@identity" as |panelKey|}}
                     <InputGroup @name={{t "rentals.calendar.panel.from"}}>
@@ -135,7 +144,7 @@
                 {{#if this.panelLength}}
                     <p class="rentals-muted" data-test-panel-length>{{this.panelLength}}</p>
                 {{else}}
-                    <p class="text-red-500" data-test-panel-invalid>{{t "rentals.form.return-before-pickup"}}</p>
+                    <p class="rentals-help-error" data-test-panel-invalid>{{t "rentals.form.return-before-pickup"}}</p>
                 {{/if}}
 
                 {{#if this.panelConflict}}
@@ -220,6 +229,6 @@
                     </div>
                 {{/if}}
             </div>
-        </Overlay::Body>
-    </Overlay>
+        </:body>
+    </Layout::OverlaySheet>
 {{/if}}
